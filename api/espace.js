@@ -224,18 +224,42 @@ function personneChoisie(session, indice) {
 
 const nomDe = (f) => `${f.nom} ${f.prenom}`.trim();
 
+/*
+ * Sur Vercel Blob, lister le coffre est une « opération avancée », comptée
+ * dans un quota étroit : on ne liste les demandes qu'une fois par action, et
+ * une demande dont on connaît l'identifiant se lit directement.
+ */
+const deNature = (demandes, nature) => demandes.filter(d => (d.nature || 'origine') === nature);
+
+/** Demandes du notaire en attente pour ces fiches, toutes natures confondues. */
+async function demandesOuvertes(ids) {
+  return (await coffre.listerJson('demandes/'))
+    .filter(d => d.statut === 'en-attente' && ids.includes(d.contactId));
+}
+
 /** Demandes du notaire en attente : origine des fonds (par défaut) ou RIB. */
 async function demandesEnAttente(ids, nature = 'origine') {
-  return (await coffre.listerJson('demandes/'))
-    .filter(d => d.statut === 'en-attente' && ids.includes(d.contactId) && (d.nature || 'origine') === nature);
+  return deNature(await demandesOuvertes(ids), nature);
+}
+
+/** Une demande en attente, lue par son identifiant — sans lister le coffre. */
+async function demandeEnAttente(id, ids, nature = 'origine') {
+  if (typeof id !== 'string' || !/^[0-9a-f]{24}$/.test(id)) return null;
+  const d = await coffre.lireJson(`demandes/${id}.json`).catch(() => null);
+  const retenue = d && d.id === id && d.statut === 'en-attente' && ids.includes(d.contactId)
+    && (d.nature || 'origine') === nature;
+  return retenue ? d : null;
 }
 
 async function etat(req, res) {
   const session = await ouvrirSession(req);
   const ids = session.fiches.map(f => f.id);
-  const [rib, demandes, demandesRib, ribCommunique, depots] = await Promise.all([
-    ribEtudeInfo(), demandesEnAttente(ids), demandesEnAttente(ids, 'rib'), demandesEnAttente(ids, 'rib-etude'), coffre.listerJson('depots/')
+  const [rib, ouvertes, depots] = await Promise.all([
+    ribEtudeInfo(), demandesOuvertes(ids), coffre.listerJson('depots/')
   ]);
+  const demandes = deNature(ouvertes, 'origine');
+  const demandesRib = deNature(ouvertes, 'rib');
+  const ribCommunique = deNature(ouvertes, 'rib-etude');
   // Déclaration commencée et pas encore signée : le client la reprend où il l'a laissée.
   const brouillon = (d) => depots.find(x => x.nature === 'origine' && x.statut === 'ouvert' && x.demandeId === d.id);
   res.json({
@@ -405,7 +429,7 @@ const ACTIONS = {
   'demander-code': demanderCode, 'verifier-email': verifierEmail, 'verifier-code': verifierCode, etat,
   'rib-etude': ribEtude, 'depot-ouvrir': depotOuvrir,
   'depot-piece': depotPiece, 'depot-clore': depotClore,
-  ...require('./_declaration')({ ouvrirSession, demandesEnAttente, nomDe, cloreDepot, renouveler })
+  ...require('./_declaration')({ ouvrirSession, demandeEnAttente, nomDe, cloreDepot, renouveler })
 };
 
 const clients = enveloppe(async (req, res) => {

@@ -80,7 +80,15 @@ function dossierLocal() {
   return path.resolve(process.env.COFFRE_DIR || '.coffre');
 }
 
+/**
+ * Opérations demandées au stockage par ce processus. Sur Vercel Blob, une
+ * liste ou une écriture est une « opération avancée » (quota étroit) : ces
+ * compteurs permettent d'en surveiller le coût.
+ */
+const compteurs = { listes: 0, ecritures: 0 };
+
 async function ecrireBrut(chemin, donnees) {
+  compteurs.ecritures += 1;
   if (surBlob()) {
     const { put } = require('@vercel/blob');
     await put(PREFIXE + chemin, donnees, {
@@ -106,6 +114,7 @@ async function lireBrut(chemin) {
 }
 
 async function listerBrut(prefixe) {
+  compteurs.listes += 1;
   if (surBlob()) {
     const { list } = require('@vercel/blob');
     const out = [];
@@ -203,5 +212,5 @@ async function lireJournal(nbMois = 3) {
 
 module.exports = {
   ecrire, lire, ecrireJson, lireJson, lister, listerJson,
-  identifiant, journaliser, lireJournal, surBlob
+  identifiant, journaliser, lireJournal, surBlob, compteurs
 };
