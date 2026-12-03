@@ -376,7 +376,7 @@ function sceller(s) {
 /* ------------------------------------------------------------------ */
 
 /**
- * @param o outils de api/espace.js : ouvrirSession, demandesEnAttente, nomDe, cloreDepot, renouveler
+ * @param o outils de api/espace.js : ouvrirSession, demandeEnAttente, nomDe, cloreDepot, renouveler
  */
 module.exports = function actions(o) {
   const signataireDe = (f) => `${f.prenom} ${String(f.nom).toUpperCase()}`.trim();
@@ -390,7 +390,7 @@ module.exports = function actions(o) {
     const depot = await coffre.lireJson(`depots/${id}.json`);
     const fiche = depot && session.fiches.find(f => f.id === depot.contactId);
     if (!depot || depot.nature !== 'origine' || depot.statut !== 'ouvert' || !fiche) throw erreurClient('Déclaration inconnue ou déjà signée');
-    const demande = (await o.demandesEnAttente([fiche.id])).find(d => d.id === depot.demandeId);
+    const demande = await o.demandeEnAttente(depot.demandeId, [fiche.id]);
     if (!demande) throw erreurClient('Cette demande n\'est plus en attente');
     return { session, depot, fiche, demande };
   }
@@ -399,7 +399,7 @@ module.exports = function actions(o) {
   async function ouvrir(req, res) {
     const session = await o.ouvrirSession(req);
     const ids = session.fiches.map(f => f.id);
-    const demande = (await o.demandesEnAttente(ids)).find(d => d.id === req.body.demande);
+    const demande = await o.demandeEnAttente(req.body.demande, ids);
     if (!demande) throw erreurClient('Demande introuvable ou déjà traitée');
     const fiche = session.fiches.find(f => f.id === demande.contactId);
 

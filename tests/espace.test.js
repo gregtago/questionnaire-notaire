@@ -76,6 +76,12 @@ async function connecterClient(email, rang = 0) {
   assert.equal(c.r.status, 200);
   return c.d.session;
 }
+/** Nombre de listes du coffre demandées pendant `fn` (sur Vercel Blob : des opérations avancées). */
+async function listesPendant(fn) {
+  const avant = coffre.compteurs.listes;
+  const resultat = await fn();
+  return { resultat, listes: coffre.compteurs.listes - avant };
+}
 const autreCode = (c) => (c === '000000' ? '111111' : '000000');
 
 test.before(async () => {
@@ -458,7 +464,8 @@ test('origine des fonds : demande du notaire, déclaration et justificatifs du c
 
   // Le couple partage un mobile : deux personnes dans la session, la demande vise Marc.
   const session = await connecterClient('vial@example.org');
-  const e = await espace('etat', { session });
+  const { resultat: e, listes: listesEtat } = await listesPendant(() => espace('etat', { session }));
+  assert.equal(listesEtat, 2, 'état : les demandes et les dépôts ne se listent qu\'une fois chacun');
   assert.equal(e.d.personnes.length, 2);
   assert.equal(e.d.demandes.length, 1);
   const demande = e.d.demandes[0];
@@ -471,7 +478,8 @@ test('origine des fonds : demande du notaire, déclaration et justificatifs du c
   assert.equal((await espace('depot-ouvrir', { session, nature: 'origine', personne: demande.personne, demande: demande.id })).r.status, 400);
 
   // Ouverture : le questionnaire, le montant attendu, l'identité reprise de la fiche.
-  const o = await espace('declaration-ouvrir', { session, demande: demande.id });
+  const { resultat: o, listes: listesOuvrir } = await listesPendant(() => espace('declaration-ouvrir', { session, demande: demande.id }));
+  assert.equal(listesOuvrir, 1, 'ouverture : la demande se lit par son identifiant, seuls les dépôts se listent');
   assert.equal(o.r.status, 200);
   assert.equal(o.d.montant, 250000);
   assert.equal(o.d.signataire, 'Marc VIAL');
@@ -484,7 +492,8 @@ test('origine des fonds : demande du notaire, déclaration et justificatifs du c
   // Saisie partielle, enregistrée ; la session est prolongée.
   const saisie = o.d.saisie;
   Object.assign(saisie.identite, { qualite: 'ACQ', dateNaissance: '1980-05-17', lieuNaissance: 'Lyon', adresseVoie: '12 rue Dante', codePostal: '75005', ville: 'Paris', intrus: 'x' });
-  const e1 = await espace('declaration-enregistrer', { session, depot, saisie });
+  const { resultat: e1, listes: listesEnregistrer } = await listesPendant(() => espace('declaration-enregistrer', { session, depot, saisie }));
+  assert.equal(listesEnregistrer, 0, 'enregistrer un brouillon ne liste rien');
   assert.equal(e1.r.status, 200);
   assert.ok(e1.d.session && e1.d.session !== session, 'session prolongée');
   await espace('depot-piece', { session, depot, fichier: b64(PDF, 'offre de prêt.pdf') });
