@@ -23,7 +23,7 @@ const coffre = require('./_coffre');
 const annuaire = require('./_annuaire');
 const sec = require('./_securite');
 const {
-  MOTIFS, SOURCES, erreurClient, ribEtudeInfo, ribEtudeContenu, ribEtudeDeposer,
+  MOTIFS, SOURCES, erreurClient, ribEtudeInfo, ribEtudeContenu, ribEtudeDeposer, cachetInfo, cachetContenu, cachetDeposer,
   envoyerEmail, adresseDuSite, enveloppe, euros
 } = require('./_metier');
 const { filigraner, filigranerPiece, nouvelleReference } = require('./_filigrane');
@@ -129,8 +129,8 @@ async function deconnexion(req, res) {
 /* ------------------------------------------------------------------ */
 
 async function tableau(req, res) {
-  const [fiches, demandes, depots, rib] = await Promise.all([
-    annuaire.listerFiches(), coffre.listerJson('demandes/'), coffre.listerJson('depots/'), ribEtudeInfo()
+  const [fiches, demandes, depots, rib, cachet] = await Promise.all([
+    annuaire.listerFiches(), coffre.listerJson('demandes/'), coffre.listerJson('depots/'), ribEtudeInfo(), cachetInfo()
   ]);
   // Déclaration commencée par le client et pas encore signée : où il en est.
   const enCours = (d) => {
@@ -154,7 +154,7 @@ async function tableau(req, res) {
       ...d, telephone: sec.masquerTelephone(d.telephone),
       sources: (d.sources || []).map(s => ({ ...s, libelle: SOURCES[s.type] || s.type }))
     })),
-    rib, motifs: MOTIFS, questionnaires: questionnaires.LIBELLES, essai: annuaire.modeEssai()
+    rib, cachet, motifs: MOTIFS, questionnaires: questionnaires.LIBELLES, essai: annuaire.modeEssai()
   });
 }
 
@@ -210,6 +210,21 @@ async function ribDeposer(req, res) {
   });
   const courant = await ribEtudeDeposer(f, 'notaire');
   await coffre.journaliser({ acteur: 'notaire', action: 'rib-etude-depose', rib: courant.id, fichier: courant.nom, ip: sec.ipDe(req) });
+  res.json({ ok: true });
+}
+
+/**
+ * Cachet de l'office, apposé avec le filigrane sur le RIB remis et sur les
+ * pièces consultées. Une image seulement, et le cachet seul : pas de signature.
+ */
+async function cachetDeposerAction(req, res) {
+  const f = sec.fichierRecu(req.body.fichier);
+  if (f.type === 'application/pdf') throw erreurClient('Le cachet doit être une image : PNG (de préférence, sur fond transparent) ou JPEG.');
+  await filigraner(f, { beneficiaire: 'essai', reference: 'RIB-ESSAI', cachet: f }).catch(() => {
+    throw erreurClient('Cette image ne peut pas être apposée (fichier endommagé). Déposez un autre fichier PNG ou JPEG.');
+  });
+  const courant = await cachetDeposer(f);
+  await coffre.journaliser({ acteur: 'notaire', action: 'cachet-depose', fichier: courant.nom, ip: sec.ipDe(req) });
   res.json({ ok: true });
 }
 
@@ -389,6 +404,11 @@ async function telechargement(req, res) {
     if (!rib) throw erreurClient('Aucun RIB déposé', 404);
     return envoyerFichier(res, rib, q.telecharger === '1');
   }
+  if (q.action === 'cachet') {
+    const cachet = await cachetContenu();
+    if (!cachet) throw erreurClient('Aucun cachet déposé', 404);
+    return envoyerFichier(res, cachet, false);
+  }
   if (q.action === 'declaration') {
     // La déclaration signée, telle qu'elle a été figée au coffre à la signature.
     const depot = /^[0-9a-f]{24}$/.test(q.depot || '') && await coffre.lireJson(`depots/${q.depot}.json`);
@@ -410,7 +430,8 @@ async function telechargement(req, res) {
     // Copie filigranée : l'original reste intact dans le coffre. Un PDF qui ne
     // se laisse pas marquer (protégé, endommagé) est remis tel quel, et le
     // journal le dit.
-    const marque = await filigranerPiece({ buf, type: piece.type }, { client: depot.nomClient, recuLe: depot.closLe || depot.ouvertLe, demande: (depot.demandes || []).join(', ') })
+    const cachet = await cachetContenu().catch(() => null);
+    const marque = await filigranerPiece({ buf, type: piece.type }, { client: depot.nomClient, email: depot.email, recuLe: depot.closLe || depot.ouvertLe, demande: (depot.demandes || []).join(', '), cachet })
       .catch(() => null);
     await coffre.journaliser({
       acteur: 'notaire', action: marque ? 'piece-consultee' : 'piece-consultee-sans-filigrane',
@@ -426,7 +447,7 @@ async function telechargement(req, res) {
 /* ------------------------------------------------------------------ */
 
 const PUBLIQUES = { etat: etatConnexion, connexion, 'enroler-debut': enrolerDebut, 'enroler-fin': enrolerFin, deconnexion };
-const PROTEGEES = { tableau, valider, retirer, 'fiche-creer': ficheCreer, 'fiche-modifier': ficheModifier, 'fiche-ecarter': ficheEcarter, 'fiche-restaurer': ficheRestaurer, 'rib-deposer': ribDeposer, 'demande-creer': demandeCreer, 'demande-relancer': demandeRelancer, 'demande-rib': demandeRib, 'rib-communiquer': ribCommuniquer, 'depot-vu': depotVu, 'questionnaire-envoyer': questionnaires.envoyerQuestionnaire, journal, 'liaison-sms': liaisonSms };
+const PROTEGEES = { tableau, valider, retirer, 'fiche-creer': ficheCreer, 'fiche-modifier': ficheModifier, 'fiche-ecarter': ficheEcarter, 'fiche-restaurer': ficheRestaurer, 'rib-deposer': ribDeposer, 'cachet-deposer': cachetDeposerAction, 'demande-creer': demandeCreer, 'demande-relancer': demandeRelancer, 'demande-rib': demandeRib, 'rib-communiquer': ribCommuniquer, 'depot-vu': depotVu, 'questionnaire-envoyer': questionnaires.envoyerQuestionnaire, journal, 'liaison-sms': liaisonSms };
 
 module.exports = enveloppe(async (req, res) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');

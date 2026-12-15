@@ -727,6 +727,23 @@ test('journal : le filtre retient les lignes d\'un client, sans égard aux accen
   assert.equal((await portail('journal', { filtre: 'personne-de-ce-nom' })).d.lignes.length, 0);
 });
 
+test('cachet de l\'office : déposé au portail, apposé avec le filigrane, qui porte l\'email du client', async () => {
+  assert.equal((await portail('cachet-deposer', { fichier: b64(RIB_PDF, 'cachet.pdf') })).r.status, 400, 'un PDF n\'est pas un cachet');
+  assert.equal((await portail('cachet-deposer', { fichier: b64(PNG, 'abime.png') })).r.status, 400, 'une image illisible est refusée');
+  const diai = (await portail('tableau')).d.fiches.find(f => f.nom === 'DIAI');
+  if (diai.etat !== 'ouverte') assert.equal((await portail('valider', { id: diai.id })).r.status, 200);
+  const session = await connecterClient(diai.email);
+  const sans = Buffer.from(await (await fetch(`${BASE}/api/espace`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rib-etude', session }) })).arrayBuffer());
+  assert.equal((await portail('cachet-deposer', { fichier: b64(RIB_PNG, 'cachet.png') })).r.status, 200);
+  assert.equal((await portail('tableau')).d.cachet.courant.nom, 'cachet.png');
+  const r = await fetch(`${BASE}/api/espace`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rib-etude', session }) });
+  assert.equal(r.status, 200);
+  const avec = Buffer.from(await r.arrayBuffer());
+  assert.ok(avec.length > sans.length + 200, 'le cachet est incorporé à l\'exemplaire remis');
+  assert.ok((await PDFDocument.load(avec)).getSubject().includes(`${diai.prenom} DIAI — ${diai.email}`));
+  assert.ok((await portail('journal', { filtre: 'cachet' })).d.lignes.some(l => l.action === 'cachet-depose'));
+});
+
 test('/admin renvoie au portail', async () => {
   const r = await fetch(`${BASE}/admin`, { redirect: 'manual' });
   assert.equal(r.status, 307);

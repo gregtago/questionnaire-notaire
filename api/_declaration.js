@@ -409,7 +409,7 @@ module.exports = function actions(o) {
       if (!await sec.sousLimite('depot', session.tel, 10, 60 * 60 * 1000)) throw erreurClient('Trop de dépôts. Merci de patienter.', 429);
       depot = {
         id: coffre.identifiant(), statut: 'ouvert', nature: 'origine', demandeId: demande.id,
-        contactId: fiche.id, nomClient: o.nomDe(fiche), telephone: session.tel,
+        contactId: fiche.id, nomClient: o.nomDe(fiche), email: fiche.email || '', telephone: session.tel,
         ouvertLe: new Date().toISOString(), pieces: [], piecesMax: PIECES_MAX,
         justificatifsAttendus: !!demande.justificatifs,
         saisie: nettoyer({ identite: {
