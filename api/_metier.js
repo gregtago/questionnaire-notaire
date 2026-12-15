@@ -58,6 +58,34 @@ async function ribEtudeDeposer({ buf, type, nom }, auteur) {
   return index.courant;
 }
 
+/**
+ * Cachet de l'office, apposé avec le filigrane. Il est déposé au portail et
+ * gardé chiffré au coffre : le code du site, public, ne le contient pas.
+ */
+const CACHET_INDEX = 'etude/cachet.json';
+
+async function cachetInfo() {
+  return (await coffre.lireJson(CACHET_INDEX)) || { courant: null, anciens: [] };
+}
+
+async function cachetContenu() {
+  const { courant } = await cachetInfo();
+  if (!courant) return null;
+  const buf = await coffre.lire(`etude/cachet/${courant.id}.bin`);
+  return buf ? { ...courant, buf } : null;
+}
+
+/** Le cachet précédent n'est pas effacé : il passe dans « anciens ». */
+async function cachetDeposer({ buf, type, nom }) {
+  const index = await cachetInfo();
+  const id = coffre.identifiant();
+  await coffre.ecrire(`etude/cachet/${id}.bin`, buf);
+  if (index.courant) index.anciens.unshift({ ...index.courant, remplaceLe: new Date().toISOString() });
+  index.courant = { id, nom, type, taille: buf.length, deposeLe: new Date().toISOString() };
+  await coffre.ecrireJson(CACHET_INDEX, index);
+  return index.courant;
+}
+
 /* ------------------------------------------------------------------ */
 /* Emails — jamais de pièce jointe                                    */
 /* ------------------------------------------------------------------ */
@@ -155,6 +183,6 @@ function euros(n) {
 
 module.exports = {
   MOTIFS, SOURCES, erreurClient,
-  ribEtudeInfo, ribEtudeContenu, ribEtudeDeposer,
+  ribEtudeInfo, ribEtudeContenu, ribEtudeDeposer, cachetInfo, cachetContenu, cachetDeposer,
   envoyerEmail, avisAuNotaire, adresseDuSite, enveloppe, euros
 };

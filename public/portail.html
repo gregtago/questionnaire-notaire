@@ -193,6 +193,17 @@
       </form>
       <p class="gris">PDF, JPEG ou PNG, 3 Mo maximum. Le RIB précédent est conservé dans l'historique ; seul le dernier déposé est remis aux clients. Chaque exemplaire remis à un client porte un filigrane, son nom, la date et une référence unique, que vous retrouvez dans le journal.</p>
       <div id="ribApercu"></div>
+      <h2 style="margin-top:32px;">Cachet de l'office</h2>
+      <p class="intro" id="cachetInfo"></p>
+      <form id="formCachet">
+        <div class="barre">
+          <div class="fg"><input type="file" id="cachetFichier" accept="image/png,image/jpeg" required aria-label="Image du cachet"></div>
+          <button type="submit" class="btn" id="btnCachet">Déposer ce cachet</button>
+        </div>
+        <div class="err" id="errCachet"></div>
+      </form>
+      <p class="gris">Image PNG (de préférence sur fond transparent) ou JPEG, du cachet seul, sans signature. Il est apposé en bas à droite de chaque page, avec le filigrane, sur le RIB remis aux clients et sur les pièces que vous consultez. Il est gardé chiffré au coffre.</p>
+      <div id="cachetApercu" style="margin-top:14px;"></div>
     </div>
 
     <div class="card hidden" id="o-journal">
@@ -282,7 +293,7 @@ function ouvrirOnglet(nom) {
 async function charger() {
   donnees = await api('tableau');
   $('bandeauEssai').classList.toggle('hidden', !donnees.essai);
-  afficherClients(); afficherPieces(); afficherQuestionnaires(); afficherDemandes(); afficherRib();
+  afficherClients(); afficherPieces(); afficherQuestionnaires(); afficherDemandes(); afficherRib(); afficherCachet();
   montrer('p-tableau');
 }
 
@@ -569,6 +580,16 @@ function afficherRib() {
       : el('img', { className: 'apercu', src, alt: 'RIB de l\'étude', style: 'height:auto' }));
   }
 }
+function afficherCachet() {
+  const c = donnees.cachet && donnees.cachet.courant;
+  $('cachetInfo').textContent = c ? `Cachet en place : ${c.nom}, déposé le ${date(c.deposeLe)}.` : 'Aucun cachet déposé : le filigrane est posé sans cachet.';
+  $('cachetApercu').replaceChildren(...(c ? [el('img', { src: '/api/espace?zone=portail&action=cachet&v=' + c.id, alt: 'Cachet de l\'office', style: 'max-width:160px;border:1px solid #e5e5e5;border-radius:4px;background:#fff;padding:8px;' })] : []));
+}
+$('formCachet').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('errCachet').textContent = ''; occupe($('btnCachet'), 'Dépôt…');
+  try { await api('cachet-deposer', { fichier: await lireFichier($('cachetFichier').files[0]) }); $('formCachet').reset(); await charger(); }
+  catch (err) { $('errCachet').textContent = err.message; } finally { libre($('btnCachet')); }
+});
 $('formRib').addEventListener('submit', async (e) => {
   e.preventDefault(); $('errRib').textContent = ''; occupe($('btnRib'), 'Dépôt…');
   try { await api('rib-deposer', { fichier: await lireFichier($('ribFichier').files[0]) }); $('formRib').reset(); await charger(); }
@@ -582,7 +603,7 @@ const ACTIONS = {
   'rib-etude-consulte': 'RIB de l\'étude consulté', 'rib-client-depose': 'RIB du client déposé',
   'origine-fonds-deposee': 'Origine des fonds : déclaration et pièces reçues', 'portail-connexion': 'Connexion au portail',
   'portail-refus': 'Connexion au portail refusée', 'portail-telephone-enrole': 'Téléphone enrôlé',
-  'fiche-validee': 'Fiche validée', 'validation-retiree': 'Validation retirée', 'rib-etude-depose': 'RIB de l\'étude déposé',
+  'fiche-validee': 'Fiche validée', 'validation-retiree': 'Validation retirée', 'rib-etude-depose': 'RIB de l\'étude déposé', 'cachet-depose': 'Cachet de l\'office déposé',
   'demande-origine-fonds': 'Demande d\'origine des fonds', 'piece-consultee': 'Pièce consultée (filigranée)',
   'piece-consultee-sans-filigrane': 'Pièce consultée (PDF protégé : sans filigrane)',
   'demande-rib': 'RIB demandé au client (email)', 'rib-etude-communique': 'RIB de l\'étude communiqué (email)',

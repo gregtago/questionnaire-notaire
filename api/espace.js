@@ -34,7 +34,7 @@ const annuaire = require('./_annuaire');
 const sec = require('./_securite');
 const { filigraner, nouvelleReference } = require('./_filigrane');
 const {
-  MOTIFS, erreurClient, ribEtudeInfo, ribEtudeContenu,
+  MOTIFS, erreurClient, ribEtudeInfo, ribEtudeContenu, cachetContenu,
   avisAuNotaire, envoyerEmail, enveloppe, euros
 } = require('./_metier');
 
@@ -289,14 +289,16 @@ async function ribEtude(req, res) {
   const rib = await ribEtudeContenu();
   if (!rib) throw erreurClient('Le RIB de l\'étude n\'est pas encore disponible en ligne. Merci de contacter l\'étude.', 404);
 
-  // Chaque exemplaire remis est marqué : filigrane, bénéficiaire, date et
-  // référence. Sans marquage possible, rien n'est remis.
+  // Chaque exemplaire remis est marqué : filigrane (demande, bénéficiaire et
+  // son adresse email, date et heure, référence) et cachet de l'office. Sans marquage possible, rien n'est remis.
   const reference = nouvelleReference();
   const beneficiaire = session.fiches.map(f => `${f.prenom} ${f.nom}`.trim()).join(' et ');
   // Si le notaire a communiqué son RIB, l'exemplaire porte la référence de sa demande.
   const communications = await demandesEnAttente(session.fiches.map(f => f.id), 'rib-etude');
   const demande = communications.map(d => d.reference).filter(Boolean).join(', ') || undefined;
-  const pdf = await filigraner(rib, { beneficiaire, reference, demande });
+  const email = [...new Set(session.fiches.map(f => f.email).filter(Boolean))].join(', ');
+  const cachet = await cachetContenu().catch(() => null);
+  const pdf = await filigraner(rib, { beneficiaire, email, reference, demande, cachet });
 
   await coffre.journaliser({
     acteur: 'client', action: 'rib-etude-consulte',
@@ -328,7 +330,7 @@ async function depotOuvrir(req, res) {
 
   const depot = {
     id: coffre.identifiant(), statut: 'ouvert', nature: req.body.nature,
-    contactId: f.id, nomClient: nomDe(f), telephone: session.tel,
+    contactId: f.id, nomClient: nomDe(f), email: f.email || '', telephone: session.tel,
     ouvertLe: new Date().toISOString(), pieces: []
   };
 
