@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { pieceJointe } = require('./_pdf');
 
 const NOTAIRE = process.env.NOTAIRE_EMAIL || process.env.SMTP_USER;
 const FROM    = `"Grégoire TAGOT | notaire" <${process.env.SMTP_USER}>`;
@@ -256,11 +257,13 @@ module.exports = async (req, res) => {
 
   // Email à l'étude
   try {
+    const html = buildEmailNotaire(p);
     await t.sendMail({
       from: FROM,
       to: NOTAIRE,
       subject: `LCB-FT — Attestation origine des fonds — ${nomComplet}`,
-      html: buildEmailNotaire(p),
+      html,
+      attachments: await pieceJointe({ titre: 'Questionnaire LCB-FT — origine des fonds', sousTitre: nomComplet, html }),
     });
   } catch (e) {
     console.error('Erreur email notaire LCB-FT:', e.message);

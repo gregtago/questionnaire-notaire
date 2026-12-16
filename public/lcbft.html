@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-i18n-propre>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Questionnaire LCB-FT — Grégoire TAGOT | notaire</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <script src="/i18n.js"></script>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <style>
@@ -127,11 +128,6 @@
     @media(max-width:600px){ .pieces-cta { grid-template-columns: 1fr; } }
 
     /* Sélecteur de langue */
-    .lang-switch { display: flex; gap: 6px; align-items: center; }
-    .lang-btn { background: none; border: 1px solid rgba(255,255,255,.2); border-radius: 3px; padding: 3px 6px; cursor: pointer; line-height: 0; transition: border-color .15s, background .15s, opacity .15s; opacity: .6; display: inline-flex; align-items: center; justify-content: center; }
-    .lang-btn svg { display: block; border-radius: 1px; }
-    .lang-btn:hover { opacity: .9; border-color: rgba(255,255,255,.4); }
-    .lang-btn.active { opacity: 1; border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); }
 
     /* RGPD accueil — version propre */
     .rgpd-box { font-size: 13px; color: #444; line-height: 1.7; background: #fafafa; border: 1px solid #e5e5e5; border-radius: 4px; padding: 22px 24px; }
@@ -202,25 +198,6 @@
 <div class="header">
   <div class="top-bar">
     <div class="cabinet">Grégoire TAGOT&nbsp;|&nbsp;notaire</div>
-    <div class="lang-switch">
-      <button type="button" class="lang-btn active" data-lang="fr" title="Français" aria-label="Français">
-        <svg width="22" height="16" viewBox="0 0 22 16" xmlns="http://www.w3.org/2000/svg">
-          <rect width="7.33" height="16" fill="#0055A4"/>
-          <rect x="7.33" width="7.34" height="16" fill="#FFFFFF"/>
-          <rect x="14.67" width="7.33" height="16" fill="#EF4135"/>
-        </svg>
-      </button>
-      <button type="button" class="lang-btn" data-lang="en" title="English" aria-label="English">
-        <svg width="22" height="16" viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg">
-          <clipPath id="uk-clip"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
-          <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
-          <path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/>
-          <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-clip)" stroke="#C8102E" stroke-width="4"/>
-          <path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10"/>
-          <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
-        </svg>
-      </button>
-    </div>
   </div>
   <div class="title-bar">
     <h1 id="pageTitle" data-i18n="pageTitle">Questionnaire LCB-FT</h1>
@@ -1009,6 +986,516 @@ const TRANSLATIONS = {
     valVoie: "Address", valCp: "Postcode", valVille: "City",
     valDesc: "Transaction description", valPrix: "Transaction price",
   },
+  es: {
+    // Header
+    pageTitle: "Cuestionario PBC-FT",
+    pageSub: "Declaración jurada sobre el origen de los fondos",
+    // Accueil
+    accueilTitle: "Obligaciones de diligencia debida",
+    accueilIntro: "De conformidad con los artículos L.561-5 y siguientes del Código Monetario y Financiero francés, los notarios están obligados a identificar a sus clientes y a recabar determinada información antes de realizar una operación, en el marco de la PBC-FT (prevención del blanqueo de capitales y de la financiación del terrorismo; en francés, LCB-FT). Este cuestionario nos permite cumplir dichas obligaciones.",
+    rgpdBox: "<strong>Protección de datos — Información RGPD.</strong><br>La información recogida mediante el presente cuestionario es objeto de un tratamiento informático destinado al cumplimiento de las obligaciones legales y reglamentarias de la notaría, en particular en materia de prevención del blanqueo de capitales y de la financiación del terrorismo. Se conserva durante el tiempo estrictamente necesario. De conformidad con el RGPD, usted dispone de un derecho de acceso, de rectificación y, dentro de los límites legales, de oposición o de supresión, que puede ejercer ante la notaría: <a href=\"mailto:office@tagot.notaires.fr\">office@tagot.notaires.fr</a>.",
+    rgpdAccept: "He leído y acepto las condiciones anteriores.",
+    btnStart: "EMPEZAR",
+    // OTP
+    emailTitle: "Verificación del correo electrónico", emailIntro: "Introduzca su dirección de correo electrónico. Recibirá un código de 6 cifras para acceder al cuestionario.",
+    emailLabel: "Correo electrónico", btnSendCode: "ENVIAR EL CÓDIGO",
+    codeTitle: "Código de verificación", codeIntro: "Introduzca el código recibido por correo electrónico.", codeLabel: "Código de 6 cifras",
+    btnValidate: "VALIDAR", btnResend: "Reenviar el código",
+    sending: "Enviando…", verifying: "Verificando…", submitting: "Enviando…",
+    codeSentTo: (em) => `Código enviado a ${em}. Revise su carpeta de correo no deseado si es necesario.`,
+    errInvalidEmail: "Dirección no válida.", errCode6: "Se requiere un código de 6 cifras.",
+    errGeneric: "Error", errIncorrectCode: "Código incorrecto",
+    // Form — Identité
+    secIdTitle: "I. Identidad del declarante",
+    secIdDesc: "Datos relativos a la persona que suscribe la presente declaración.",
+    lblQualite: "Actuando en calidad de",
+    optQualiteACQ: "Comprador", optQualiteVEN: "Vendedor", optQualiteREP: "Representante / apoderado", optQualiteAUT: "Otro",
+    lblQualiteAutre: "Especifique la calidad", phQualiteAutre: "Ej.: administrador de la SCI, heredero…",
+    lblCiv: "Tratamiento", lblNom: "Apellido de nacimiento",
+    lblNomUsage: "Apellido de uso", optDifferent: "(si es diferente)",
+    lblPrenoms: "Nombre(s)",
+    lblDateNaiss: "Fecha de nacimiento", lblLieuNaiss: "Lugar de nacimiento", phLieuNaiss: "Ciudad (país si es en el extranjero)",
+    lblNationalite: "Nacionalidad", valNationalite: "Francesa",
+    lblAdresse: "Dirección completa", phAdresse: "N.º y vía, código postal, ciudad",
+    lblAdresseVoie: "Dirección (n.º y vía)", phAdresseVoie: "Ej.: 12 rue Dante",
+    lblCp: "Código postal", phCp: "Ej.: 75005",
+    lblVille: "Ciudad", phVille: "Ej.: Paris",
+    lblProfession: "Profesión", optFacultatif: "(opcional pero útil)",
+    // PPE
+    secPpeTitle: "II. Persona con responsabilidad pública (PRP)",
+    secPpeDesc: "Una PRP (persona con responsabilidad pública; en francés, PPE) es una persona que ejerce o ha ejercido, en los últimos doce meses, funciones públicas importantes (jefe de Estado, ministro, parlamentario, embajador, magistrado de un alto tribunal, directivo de una empresa pública, etc.), así como sus familiares directos y sus colaboradores cercanos.",
+    lblPpeSelf: "¿Es usted, o ha sido en los últimos 12 meses, una PRP?",
+    lblPpeFonction: "Especifique la función ejercida", phPpeFonction: "Ej.: parlamentario, embajador…",
+    lblPpeFam: "¿Es una PRP algún miembro de su familia cercana?",
+    lblPpeFamDesc: "Cónyuge, pareja, hijos, padres.",
+    lblPpeFamFonction: "Especifique (parentesco, función)", phPpeFamFonction: "Ej.: cónyuge, ministro…",
+    lblPpeColl: "¿Es usted colaborador cercano de una PRP?",
+    lblPpeCollPrec: "Especifique", phPpeColl: "Naturaleza del vínculo, función de la PRP…",
+    optNon: "No", optOui: "Sí", optNonPrec: "No / por precisar", optAutre: "Otro",
+    // Opération
+    secOpTitle: "III. Operación de que se trata",
+    secOpDesc: "Datos relativos a la escritura o al proyecto para el que se emite la presente declaración.",
+    lblNatureOp: "Naturaleza de la operación",
+    optNatureAcq: "Adquisición inmobiliaria", optNatureVente: "Venta inmobiliaria",
+    optNatureDon: "Donación", optNatureConst: "Constitución de sociedad",
+    optNatureApp: "Aportación / cesión de participaciones",
+    lblPrecisez: "Especifique",
+    lblDescOp: "Descripción del inmueble o de la operación",
+    phDescOp: "Ej.: piso situado en 12 rue Dante 75005 Paris, 3 habitaciones, 65 m²",
+    lblPrix: "Precio o importe de la operación (gastos no incluidos)",
+    lblDatePrev: "Fecha prevista", optSiConnue: "(si se conoce)",
+    // Personne morale
+    secPmTitle: "IV. Persona jurídica &amp; titular(es) real(es)",
+    secPmDesc: "Cumplimentar únicamente si la operación la realiza una sociedad, una asociación o cualquier otra persona jurídica, o se realiza en su beneficio.",
+    lblPm: "¿Interviene en la operación una persona jurídica (sociedad, SCI, asociación…)?",
+    lblPmDenom: "Denominación social", lblPmForme: "Forma jurídica", phPmForme: "SCI, SARL, SAS…",
+    lblPmSiren: "SIREN / SIRET", lblPmSiege: "Domicilio social",
+    secBeTitle: "Titular(es) real(es)",
+    secBeDesc: "Personas físicas que, en último término, poseen directa o indirectamente más del 25 % del capital o de los derechos de voto, o que ejercen el control de la sociedad por cualquier otro medio.",
+    btnAddBe: "+ Añadir un titular real",
+    beHeader: "Titular real",
+    beRemove: "Quitar",
+    beNom: "Apellido", bePrenom: "Nombre(s)", beDateNaiss: "Fecha de nacimiento", beLieuNaiss: "Lugar de nacimiento",
+    beNat: "Nacionalidad", bePct: "% de participación", bePctPh: "ej.: 50", beAdr: "Dirección",
+    // Origine des fonds
+    secFondsTitle: "V. Origen de los fondos",
+    secFondsDesc: "Indique la fuente o las fuentes de las que proceden los fondos destinados a financiar la operación. Para cada fuente marcada, especifique el importe correspondiente.",
+    fondsEpargne: "Ahorro personal", fondsEpargneSub: "Ahorros personales, cuentas corrientes, libretas de ahorro",
+    fondsVente: "Venta de un bien inmueble", fondsSucc: "Sucesión o donación",
+    fondsPret: "Préstamo bancario", fondsTitres: "Venta de títulos o valores mobiliarios",
+    fondsIndem: "Indemnización", fondsIndemSub: "Seguro, despido, etc.",
+    fondsAutre: "Otro origen",
+    fondsMontant: "Importe", fondsTotalLbl: "Total declarado",
+    lblPrecVente: "Especifique (inmueble vendido)", phPrecVente: "Ej.: piso vendido el 12/03/2025",
+    lblPrecSucc: "Especifique (sucesión / donación)", phPrecSucc: "Ej.: herencia de mi padre, recibida en 2024",
+    lblPret: "Entidad prestamista", phPret: "Nombre del banco",
+    lblPrecIndem: "Especifique (naturaleza de la indemnización)", phPrecIndem: "Ej.: indemnización del seguro tras un siniestro",
+    lblPrecAutre: "Especifique el otro origen",
+    // Engagement
+    engageNote: "La presente declaración se realiza bajo mi exclusiva responsabilidad. Toda declaración inexacta, incompleta o fraudulenta me expone a las sanciones civiles y penales previstas por la ley, en particular en virtud de los artículos 441-1 y siguientes del Código Penal francés, que castigan la falsedad documental y el uso de documento falso. Compromete mi plena y entera responsabilidad tanto frente a la notaría como frente a las autoridades competentes.",
+    engageAccept: "Reconozco haber leído lo que antecede y declaro que asumo mi responsabilidad.",
+    // Pièces dynamiques & écran Done
+    piecesH3: "Documentos justificativos que debe aportar",
+    piecesPourChaquePers: "Para cada fuente de fondos",
+    envoiEmailLbl: "Envío por correo electrónico",
+    envoiEmailTxt: "Le rogamos que envíe los documentos solicitados a:<br><a href=\"mailto:office@tagot.notaires.fr\" style=\"color:#111;font-weight:600;\">office@tagot.notaires.fr</a>",
+    envoiEnLigneLbl: "Envío en línea",
+    envoiEnLigneTxt: "Suba sus documentos directamente a través de este enlace:",
+    btnDropfile: "📎  Subir mis documentos",
+    piecesPapier: "Los documentos también pueden entregarse en papel directamente en la notaría: 2 rue Dante, 75005 Paris.",
+    // Sections pieces par source
+    psEpargne: "Ahorro personal",
+    psVente: "Venta de un bien inmueble",
+    psSucc: "Sucesión / donación",
+    psPret: "Préstamo bancario",
+    psTitres: "Venta de títulos o valores mobiliarios",
+    psIndem: "Indemnización",
+    psAutre: "Otro origen",
+    pieceReleveCompte: "Extractos de cuenta",
+    pieceReleveSit: "Extracto de posición",
+    pieceAttestDepositaire: "Certificado del depositario de los fondos",
+    pieceAttestVente: "Certificado de venta en el que conste el precio",
+    pieceActeVente: "Copia de la escritura de venta",
+    pieceCourrierBanque: "Carta del banco",
+    pieceDecSucc: "Declaración de sucesión",
+    pieceActeDon: "Escritura de donación",
+    pieceReleveSucc: "Extracto de la cuenta de la sucesión",
+    pieceOffrePret: "Oferta de préstamo",
+    pieceJustifOrigine: "Cualquier justificante que permita acreditar el origen de los fondos",
+    // Objet & contexte
+    secCtxTitle: "VI. Objeto &amp; contexto de la operación",
+    secCtxDesc: "Estos datos nos permiten comprobar la coherencia de la operación con su situación y cumplir nuestras obligaciones de diligencia debida.",
+    lblObjet: "Objeto de la operación",
+    objetResPrinc: "Vivienda habitual", objetResSec: "Segunda residencia",
+    objetLoc: "Inversión para alquiler", objetTrans: "Transmisión familiar",
+    objetPro: "Uso profesional / actividad", objetAutre: "Otro",
+    lblCoherence: "¿Es coherente la operación con su situación profesional y patrimonial?",
+    phCoherence: "Contexto particular, dato que desee poner en nuestro conocimiento…",
+    lblTiers: "¿Actúa usted por cuenta de un tercero (distinto de usted mismo)?",
+    lblTiersPrec: "Identidad del tercero &amp; naturaleza del mandato",
+    lblEtranger: "¿Proceden los fondos, total o parcialmente, del extranjero?",
+    lblEtrangerPays: "País de origen de los fondos",
+    // Déclarations
+    secDeclTitle: "VII. Declaraciones juradas",
+    attestIntro: "Declaro bajo juramento que:&nbsp;",
+    attestLi1: "Los fondos utilizados no proceden de una actividad ilícita ni contribuyen a la financiación del terrorismo;",
+    attestLi2: "La información facilitada en el presente cuestionario es exacta, veraz y completa;",
+    attestLi3: "Me comprometo a aportar, al primer requerimiento del notario, cualquier justificante que permita acreditar el origen de los fondos (extractos bancarios, escrituras de venta, certificados bancarios, etc.);",
+    attestLi4: "Se me ha informado de que el notario está sujeto a las obligaciones de diligencia debida previstas por el Código Monetario y Financiero francés y de que puede verse obligado a presentar una comunicación a TRACFIN en caso de duda sobre el origen de los fondos, sin informarme de ello.",
+    // Pièces
+    secPiecesTitle: "VIII. Documentos justificativos adjuntos o pendientes de envío",
+    pieceReleves: "Extractos bancarios", piecePret: "Certificado u oferta de préstamo",
+    pieceActe: "Escritura de venta (inmueble anterior)", pieceSucc: "Certificado de donación o de sucesión",
+    pieceAutre: "Otros documentos", lblPiecesAutre: "Especifique los otros documentos",
+    // Signature
+    lblSignature: "Firma electrónica",
+    mentionIntro: "Para validar su declaración, escriba a continuación la siguiente mención:<br><strong style=\"color:#111;font-style:normal\">Leído y conforme, vale como declaración jurada sobre el origen de los fondos</strong>",
+    mentionTxt: "Leído y conforme, vale como declaración jurada sobre el origen de los fondos",
+    phMention: "Copie la mención exacta",
+    lblFaitA: "En", phFaitA: "Ciudad", lblLe: "A fecha de",
+    btnSubmit: "Enviar mi declaración",
+    rgpdFooter: "✓ Información RGPD aceptada al inicio del cuestionario.",
+    // Done
+    doneTitle: "Declaración enviada",
+    doneIntro: "Hemos recibido correctamente su declaración jurada sobre el origen de los fondos.<br>Se le ha enviado un resumen por correo electrónico.",
+    doneFooter: "Grégoire TAGOT | notaire podrá ponerse en contacto con usted para solicitarle los documentos justificativos correspondientes.",
+    // Erreurs validation
+    errRequired: (label) => `Campo obligatorio: ${label}`,
+    errQualite: "Indique en qué calidad actúa (comprador, vendedor…)",
+    errNature: "Indique la naturaleza de la operación.",
+    errObjet: "Indique el objeto de la operación.",
+    errPpe: "Responda a las 3 preguntas sobre PRP.",
+    errPm: "Indique si interviene una persona jurídica.",
+    errCtx: "Responda a las preguntas de la sección «Objeto & contexto».",
+    errFonds: "Indique el origen de los fondos (al menos una fuente con un importe > 0).",
+    errEngage: "Marque la casilla de asunción de responsabilidad antes de enviar.",
+    errSubmit: "Error durante el envío",
+    // Labels validation
+    valNom: "Apellido", valPrenoms: "Nombres", valDateNaiss: "Fecha de nacimiento",
+    valLieuNaiss: "Lugar de nacimiento", valNat: "Nacionalidad",
+    valVoie: "Dirección", valCp: "Código postal", valVille: "Ciudad",
+    valDesc: "Descripción de la operación", valPrix: "Precio de la operación",
+  },
+  it: {
+    // Header
+    pageTitle: "Questionario antiriciclaggio (AML/CFT)",
+    pageSub: "Dichiarazione sull'onore relativa all'origine dei fondi",
+    // Accueil
+    accueilTitle: "Obblighi di vigilanza",
+    accueilIntro: "Ai sensi degli articoli L.561-5 e seguenti del Codice monetario e finanziario francese (Code monétaire et financier), i notai sono tenuti a identificare i propri clienti e a raccogliere determinate informazioni prima della realizzazione di un'operazione. Questo questionario ci consente di adempiere a tali obblighi.",
+    rgpdBox: "<strong>Protezione dei dati — Informativa GDPR.</strong><br>Le informazioni raccolte con il presente questionario sono oggetto di un trattamento informatico finalizzato all'adempimento degli obblighi legali e regolamentari dello studio notarile, in particolare in materia di antiriciclaggio e contrasto al finanziamento del terrorismo (AML/CFT). Sono conservate per il tempo strettamente necessario. Ai sensi del GDPR, Lei dispone di un diritto di accesso, di rettifica e, nei limiti di legge, di opposizione o di cancellazione, da esercitare presso lo studio notarile: <a href=\"mailto:office@tagot.notaires.fr\">office@tagot.notaires.fr</a>.",
+    rgpdAccept: "Ho letto e accetto le condizioni di cui sopra.",
+    btnStart: "INIZIARE",
+    // OTP
+    emailTitle: "Verifica email", emailIntro: "Inserisca il Suo indirizzo email. Riceverà un codice a 6 cifre per accedere al questionario.",
+    emailLabel: "Indirizzo email", btnSendCode: "INVIARE IL CODICE",
+    codeTitle: "Codice di verifica", codeIntro: "Inserisca il codice ricevuto per email.", codeLabel: "Codice a 6 cifre",
+    btnValidate: "CONFERMARE", btnResend: "Inviare di nuovo il codice",
+    sending: "Invio…", verifying: "Verifica…", submitting: "Invio in corso…",
+    codeSentTo: (em) => `Codice inviato a ${em}. Controlli la cartella spam, se necessario.`,
+    errInvalidEmail: "Indirizzo non valido.", errCode6: "Codice a 6 cifre richiesto.",
+    errGeneric: "Errore", errIncorrectCode: "Codice errato",
+    // Form — Identité
+    secIdTitle: "I. Identità del dichiarante",
+    secIdDesc: "Informazioni relative alla persona che sottoscrive la presente dichiarazione.",
+    lblQualite: "In qualità di",
+    optQualiteACQ: "Acquirente", optQualiteVEN: "Venditore", optQualiteREP: "Rappresentante / mandatario", optQualiteAUT: "Altro",
+    lblQualiteAutre: "Precisi la qualità", phQualiteAutre: "Es.: amministratore della SCI, erede…",
+    lblCiv: "Titolo", lblNom: "Cognome di nascita",
+    lblNomUsage: "Cognome d'uso", optDifferent: "(se diverso)",
+    lblPrenoms: "Nome/i",
+    lblDateNaiss: "Data di nascita", lblLieuNaiss: "Luogo di nascita", phLieuNaiss: "Città (paese se all'estero)",
+    lblNationalite: "Cittadinanza", valNationalite: "Francese",
+    lblAdresse: "Indirizzo completo", phAdresse: "Numero e via, codice postale, città",
+    lblAdresseVoie: "Indirizzo (numero e via)", phAdresseVoie: "Es.: 12 rue Dante",
+    lblCp: "Codice postale", phCp: "Es.: 75005",
+    lblVille: "Città", phVille: "Es.: Paris",
+    lblProfession: "Professione", optFacultatif: "(facoltativo ma utile)",
+    // PPE
+    secPpeTitle: "II. Persona politicamente esposta (PEP)",
+    secPpeDesc: "Una PEP (persona politicamente esposta) è una persona che esercita o ha esercitato, negli ultimi dodici mesi, importanti funzioni pubbliche (capo di Stato, ministro, parlamentare, ambasciatore, magistrato di una giurisdizione superiore, dirigente di un'impresa pubblica, ecc.), nonché i suoi familiari diretti e i suoi stretti collaboratori.",
+    lblPpeSelf: "Lei è, o è stato/a negli ultimi 12 mesi, una PEP?",
+    lblPpeFonction: "Precisi la funzione esercitata", phPpeFonction: "Es.: parlamentare, ambasciatore…",
+    lblPpeFam: "Un Suo familiare stretto è una PEP?",
+    lblPpeFamDesc: "Coniuge, partner, figli, genitori.",
+    lblPpeFamFonction: "Precisi (legame di parentela, funzione)", phPpeFamFonction: "Es.: coniuge, ministro…",
+    lblPpeColl: "Lei è stretto collaboratore di una PEP?",
+    lblPpeCollPrec: "Precisi", phPpeColl: "Natura del legame, funzione della PEP…",
+    optNon: "No", optOui: "Sì", optNonPrec: "No / da precisare", optAutre: "Altro",
+    // Opération
+    secOpTitle: "III. Operazione interessata",
+    secOpDesc: "Informazioni relative all'atto o al progetto per il quale è redatta la presente dichiarazione.",
+    lblNatureOp: "Natura dell'operazione",
+    optNatureAcq: "Acquisto immobiliare", optNatureVente: "Vendita immobiliare",
+    optNatureDon: "Donazione", optNatureConst: "Costituzione di società",
+    optNatureApp: "Conferimento / cessione di quote",
+    lblPrecisez: "Precisi",
+    lblDescOp: "Descrizione dell'immobile o dell'operazione",
+    phDescOp: "Es.: appartamento sito in 12 rue Dante 75005 Paris, 3 locali, 65 m²",
+    lblPrix: "Prezzo o importo dell'operazione (spese escluse)",
+    lblDatePrev: "Data prevista", optSiConnue: "(se nota)",
+    // Personne morale
+    secPmTitle: "IV. Persona giuridica &amp; titolare/i effettivo/i",
+    secPmDesc: "Da compilare solo se l'operazione è realizzata da o a favore di una società, di un'associazione o di qualsiasi altra persona giuridica.",
+    lblPm: "L'operazione coinvolge una persona giuridica (società, SCI, associazione…)?",
+    lblPmDenom: "Denominazione sociale", lblPmForme: "Forma giuridica", phPmForme: "SCI, SARL, SAS…",
+    lblPmSiren: "SIREN / SIRET", lblPmSiege: "Sede legale",
+    secBeTitle: "Titolare/i effettivo/i",
+    secBeDesc: "Persone fisiche che, in ultima istanza, detengono direttamente o indirettamente più del 25 % del capitale o dei diritti di voto, o che esercitano un controllo sulla società con qualsiasi altro mezzo.",
+    btnAddBe: "+ Aggiungere un titolare effettivo",
+    beHeader: "Titolare effettivo",
+    beRemove: "Rimuovere",
+    beNom: "Cognome", bePrenom: "Nome/i", beDateNaiss: "Data di nascita", beLieuNaiss: "Luogo di nascita",
+    beNat: "Cittadinanza", bePct: "% di partecipazione", bePctPh: "es.: 50", beAdr: "Indirizzo",
+    // Origine des fonds
+    secFondsTitle: "V. Origine dei fondi",
+    secFondsDesc: "Indichi la o le fonti all'origine dei fondi destinati a finanziare l'operazione. Per ogni fonte selezionata, precisi l'importo corrispondente.",
+    fondsEpargne: "Risparmio personale", fondsEpargneSub: "Risparmi personali, conti correnti, libretti di risparmio",
+    fondsVente: "Vendita di un bene immobile", fondsSucc: "Successione o donazione",
+    fondsPret: "Mutuo bancario", fondsTitres: "Cessione di titoli o valori mobiliari",
+    fondsIndem: "Indennità", fondsIndemSub: "Assicurazione, licenziamento, ecc.",
+    fondsAutre: "Altra origine",
+    fondsMontant: "Importo", fondsTotalLbl: "Totale dichiarato",
+    lblPrecVente: "Precisi (immobile venduto)", phPrecVente: "Es.: appartamento venduto il 12/03/2025",
+    lblPrecSucc: "Precisi (successione / donazione)", phPrecSucc: "Es.: successione di mio padre, ricevuta nel 2024",
+    lblPret: "Istituto mutuante", phPret: "Nome della banca",
+    lblPrecIndem: "Precisi (natura dell'indennità)", phPrecIndem: "Es.: indennizzo assicurativo a seguito di sinistro",
+    lblPrecAutre: "Precisi l'altra origine",
+    // Engagement
+    engageNote: "La presente dichiarazione è resa sotto la mia esclusiva responsabilità. Qualsiasi dichiarazione inesatta, incompleta o fraudolenta mi espone alle sanzioni civili e penali previste dalla legge, in particolare ai sensi degli articoli 441-1 e seguenti del Codice penale francese che puniscono il falso e l'uso di atto falso. Essa impegna la mia piena e intera responsabilità nei confronti dello studio notarile e delle autorità competenti.",
+    engageAccept: "Riconosco di aver letto quanto precede e dichiaro di assumermene la responsabilità.",
+    // Pièces dynamiques & écran Done
+    piecesH3: "Documenti giustificativi da fornire",
+    piecesPourChaquePers: "Per ciascuna fonte dei fondi",
+    envoiEmailLbl: "Invio per email",
+    envoiEmailTxt: "La preghiamo di inviare i documenti richiesti a:<br><a href=\"mailto:office@tagot.notaires.fr\" style=\"color:#111;font-weight:600;\">office@tagot.notaires.fr</a>",
+    envoiEnLigneLbl: "Invio online",
+    envoiEnLigneTxt: "Carichi i Suoi documenti direttamente tramite questo link:",
+    btnDropfile: "📎  Caricare i miei documenti",
+    piecesPapier: "I documenti possono essere consegnati anche in formato cartaceo direttamente presso lo studio notarile: 2 rue Dante, 75005 Paris.",
+    // Sections pieces par source
+    psEpargne: "Risparmio personale",
+    psVente: "Vendita di un bene immobile",
+    psSucc: "Successione / donazione",
+    psPret: "Mutuo bancario",
+    psTitres: "Cessione di titoli o valori mobiliari",
+    psIndem: "Indennità",
+    psAutre: "Altra origine",
+    pieceReleveCompte: "Estratti conto",
+    pieceReleveSit: "Estratto della situazione patrimoniale",
+    pieceAttestDepositaire: "Attestato del depositario dei fondi",
+    pieceAttestVente: "Attestato di vendita con indicazione del prezzo",
+    pieceActeVente: "Copia dell'atto di vendita",
+    pieceCourrierBanque: "Lettera della banca",
+    pieceDecSucc: "Dichiarazione di successione",
+    pieceActeDon: "Atto di donazione",
+    pieceReleveSucc: "Estratto conto della successione",
+    pieceOffrePret: "Offerta di mutuo",
+    pieceJustifOrigine: "Qualsiasi giustificativo che consenta di provare l'origine dei fondi",
+    // Objet & contexte
+    secCtxTitle: "VI. Scopo &amp; contesto dell'operazione",
+    secCtxDesc: "Questi elementi ci consentono di verificare la coerenza dell'operazione con la Sua situazione e di adempiere ai nostri obblighi di vigilanza.",
+    lblObjet: "Scopo dell'operazione",
+    objetResPrinc: "Abitazione principale", objetResSec: "Seconda casa",
+    objetLoc: "Investimento locativo", objetTrans: "Trasmissione familiare",
+    objetPro: "Uso professionale / attività", objetAutre: "Altro",
+    lblCoherence: "L'operazione è coerente con la Sua situazione professionale e patrimoniale?",
+    phCoherence: "Contesto particolare, elemento che desidera portare a nostra conoscenza…",
+    lblTiers: "Lei interviene per conto di un terzo (diverso da Lei)?",
+    lblTiersPrec: "Identità del terzo &amp; natura del mandato",
+    lblEtranger: "I fondi provengono, in tutto o in parte, dall'estero?",
+    lblEtrangerPays: "Paese di origine dei fondi",
+    // Déclarations
+    secDeclTitle: "VII. Dichiarazioni sull'onore",
+    attestIntro: "Dichiaro sul mio onore che:",
+    attestLi1: "I fondi utilizzati non provengono da un'attività illecita e non contribuiscono al finanziamento del terrorismo;",
+    attestLi2: "Le informazioni fornite nel presente questionario sono esatte, veritiere e complete;",
+    attestLi3: "Mi impegno a fornire, a semplice richiesta del notaio, qualsiasi giustificativo che consenta di stabilire l'origine dei fondi (estratti conto bancari, atti di vendita, attestati bancari, ecc.);",
+    attestLi4: "Sono informato/a che il notaio è soggetto agli obblighi di vigilanza previsti dal Codice monetario e finanziario francese e che può essere tenuto a effettuare una segnalazione a TRACFIN in caso di dubbio sull'origine dei fondi, senza informarmene.",
+    // Pièces
+    secPiecesTitle: "VIII. Documenti giustificativi allegati o da trasmettere",
+    pieceReleves: "Estratti conto bancari", piecePret: "Attestato o offerta di mutuo",
+    pieceActe: "Atto di vendita (immobile precedente)", pieceSucc: "Attestato di donazione o di successione",
+    pieceAutre: "Altri documenti", lblPiecesAutre: "Precisi gli altri documenti",
+    // Signature
+    lblSignature: "Firma elettronica",
+    mentionIntro: "Per convalidare la Sua dichiarazione, inserisca qui sotto la seguente dicitura:<br><strong style=\"color:#111;font-style:normal\">Letto e approvato, valido come dichiarazione sull'onore dell'origine dei fondi</strong>",
+    mentionTxt: "Letto e approvato, valido come dichiarazione sull'onore dell'origine dei fondi",
+    phMention: "Ricopi la dicitura esatta",
+    lblFaitA: "Luogo", phFaitA: "Città", lblLe: "Data",
+    btnSubmit: "Inviare la mia dichiarazione",
+    rgpdFooter: "✓ Informativa GDPR accettata all'inizio del questionario.",
+    // Done
+    doneTitle: "Dichiarazione inviata",
+    doneIntro: "Abbiamo ricevuto la Sua dichiarazione sull'onore relativa all'origine dei fondi.<br>Un riepilogo Le è stato inviato per email.",
+    doneFooter: "Grégoire TAGOT | notaio potrà ricontattarLa per richiederLe i relativi documenti giustificativi.",
+    // Erreurs validation
+    errRequired: (label) => `Campo obbligatorio: ${label}`,
+    errQualite: "Indichi la Sua qualità (acquirente, venditore…)",
+    errNature: "Indichi la natura dell'operazione.",
+    errObjet: "Indichi lo scopo dell'operazione.",
+    errPpe: "Risponda alle 3 domande PEP.",
+    errPm: "Indichi se è coinvolta una persona giuridica.",
+    errCtx: "Risponda alle domande della sezione «Scopo & contesto».",
+    errFonds: "Indichi l'origine dei fondi (almeno una fonte con un importo > 0).",
+    errEngage: "La preghiamo di spuntare la casella di assunzione di responsabilità prima di inviare.",
+    errSubmit: "Errore durante l'invio",
+    // Labels validation
+    valNom: "Cognome", valPrenoms: "Nomi", valDateNaiss: "Data di nascita",
+    valLieuNaiss: "Luogo di nascita", valNat: "Cittadinanza",
+    valVoie: "Indirizzo", valCp: "Codice postale", valVille: "Città",
+    valDesc: "Descrizione dell'operazione", valPrix: "Prezzo dell'operazione",
+  },
+  de: {
+    // Header
+    pageTitle: "Fragebogen zur GwG-Prüfung (LCB-FT)",
+    pageSub: "Eidesstattliche Erklärung zur Herkunft der Mittel",
+    // Accueil
+    accueilTitle: "Sorgfaltspflichten",
+    accueilIntro: "Gemäß den Artikeln L.561-5 ff. des französischen Währungs- und Finanzgesetzbuchs (Code monétaire et financier) sind Notare verpflichtet, ihre Mandanten zu identifizieren und vor der Durchführung eines Geschäfts bestimmte Auskünfte einzuholen. Dieser Fragebogen zur Bekämpfung von Geldwäsche und Terrorismusfinanzierung (GwG-Prüfung) ermöglicht es uns, diesen Pflichten nachzukommen.",
+    rgpdBox: "<strong>Datenschutz — Information nach der DSGVO.</strong><br>Die mit diesem Fragebogen erhobenen Angaben werden elektronisch verarbeitet, um die gesetzlichen und behördlichen Pflichten des Notariats zu erfüllen, insbesondere bei der Bekämpfung von Geldwäsche und Terrorismusfinanzierung. Sie werden nur so lange aufbewahrt, wie es unbedingt erforderlich ist. Nach der DSGVO haben Sie ein Recht auf Auskunft, Berichtigung und, in den gesetzlichen Grenzen, auf Widerspruch oder Löschung, das Sie beim Notariat ausüben können: <a href=\"mailto:office@tagot.notaires.fr\">office@tagot.notaires.fr</a>.",
+    rgpdAccept: "Ich habe die vorstehenden Bedingungen gelesen und akzeptiere sie.",
+    btnStart: "STARTEN",
+    // OTP
+    emailTitle: "E-Mail-Bestätigung", emailIntro: "Geben Sie Ihre E-Mail-Adresse ein. Sie erhalten einen 6-stelligen Code für den Zugang zum Fragebogen.",
+    emailLabel: "E-Mail-Adresse", btnSendCode: "CODE SENDEN",
+    codeTitle: "Bestätigungscode", codeIntro: "Geben Sie den per E-Mail erhaltenen Code ein.", codeLabel: "6-stelliger Code",
+    btnValidate: "BESTÄTIGEN", btnResend: "Code erneut senden",
+    sending: "Senden…", verifying: "Prüfung…", submitting: "Wird gesendet…",
+    codeSentTo: (em) => `Code an ${em} gesendet. Prüfen Sie ggf. Ihren Spam-Ordner.`,
+    errInvalidEmail: "Ungültige Adresse.", errCode6: "6-stelliger Code erforderlich.",
+    errGeneric: "Fehler", errIncorrectCode: "Falscher Code",
+    // Form — Identité
+    secIdTitle: "I. Identität des Erklärenden",
+    secIdDesc: "Angaben zur Person, die diese Erklärung abgibt.",
+    lblQualite: "Handelnd als",
+    optQualiteACQ: "Käufer", optQualiteVEN: "Verkäufer", optQualiteREP: "Vertreter / Bevollmächtigter", optQualiteAUT: "Sonstiges",
+    lblQualiteAutre: "Eigenschaft angeben", phQualiteAutre: "Z. B. Geschäftsführer der SCI, Erbe…",
+    lblCiv: "Anrede", lblNom: "Geburtsname",
+    lblNomUsage: "Gebrauchsname (nom d'usage)", optDifferent: "(falls abweichend)",
+    lblPrenoms: "Vorname(n)",
+    lblDateNaiss: "Geburtsdatum", lblLieuNaiss: "Geburtsort", phLieuNaiss: "Stadt (Land, falls im Ausland)",
+    lblNationalite: "Staatsangehörigkeit", valNationalite: "Französisch",
+    lblAdresse: "Vollständige Adresse", phAdresse: "Hausnummer und Straße, Postleitzahl, Stadt",
+    lblAdresseVoie: "Adresse (Hausnummer und Straße)", phAdresseVoie: "Z. B. 12 rue Dante",
+    lblCp: "Postleitzahl", phCp: "Z. B. 75005",
+    lblVille: "Stadt", phVille: "Z. B. Paris",
+    lblProfession: "Beruf", optFacultatif: "(freiwillig, aber hilfreich)",
+    // PPE
+    secPpeTitle: "II. PEP (politisch exponierte Person)",
+    secPpeDesc: "Eine PEP ist eine Person, die wichtige öffentliche Ämter ausübt oder in den letzten zwölf Monaten ausgeübt hat (Staatsoberhaupt, Minister, Abgeordneter, Botschafter, Richter eines obersten Gerichts, Leiter eines staatlichen Unternehmens usw.), sowie ihre unmittelbaren Familienangehörigen und ihre engen Mitarbeiter.",
+    lblPpeSelf: "Sind Sie eine PEP oder waren Sie es in den letzten 12 Monaten?",
+    lblPpeFonction: "Ausgeübtes Amt angeben", phPpeFonction: "Z. B. Abgeordneter, Botschafter…",
+    lblPpeFam: "Ist ein naher Familienangehöriger eine PEP?",
+    lblPpeFamDesc: "Ehegatte, Lebenspartner, Kinder, Eltern.",
+    lblPpeFamFonction: "Bitte angeben (Verwandtschaftsverhältnis, Amt)", phPpeFamFonction: "Z. B. Ehegatte, Minister…",
+    lblPpeColl: "Sind Sie enger Mitarbeiter einer PEP?",
+    lblPpeCollPrec: "Bitte angeben", phPpeColl: "Art der Beziehung, Amt der PEP…",
+    optNon: "Nein", optOui: "Ja", optNonPrec: "Nein / zu erläutern", optAutre: "Sonstiges",
+    // Opération
+    secOpTitle: "III. Betroffenes Geschäft",
+    secOpDesc: "Angaben zur Urkunde oder zum Vorhaben, für das diese Erklärung abgegeben wird.",
+    lblNatureOp: "Art des Geschäfts",
+    optNatureAcq: "Immobilienerwerb", optNatureVente: "Immobilienverkauf",
+    optNatureDon: "Schenkung", optNatureConst: "Gesellschaftsgründung",
+    optNatureApp: "Einlage / Abtretung von Anteilen",
+    lblPrecisez: "Bitte angeben",
+    lblDescOp: "Beschreibung der Immobilie oder des Geschäfts",
+    phDescOp: "Z. B. Wohnung, 12 rue Dante, 75005 Paris, 3 Zimmer, 65 m²",
+    lblPrix: "Preis oder Betrag des Geschäfts (ohne Nebenkosten)",
+    lblDatePrev: "Voraussichtliches Datum", optSiConnue: "(falls bekannt)",
+    // Personne morale
+    secPmTitle: "IV. Juristische Person &amp; wirtschaftlich Berechtigte",
+    secPmDesc: "Nur auszufüllen, wenn das Geschäft von einer oder zugunsten einer Gesellschaft, eines Vereins oder einer anderen juristischen Person getätigt wird.",
+    lblPm: "Ist an dem Geschäft eine juristische Person beteiligt (Gesellschaft, SCI, Verein…)?",
+    lblPmDenom: "Firma", lblPmForme: "Rechtsform", phPmForme: "SCI, SARL, SAS…",
+    lblPmSiren: "SIREN / SIRET", lblPmSiege: "Sitz der Gesellschaft",
+    secBeTitle: "Wirtschaftlich Berechtigte",
+    secBeDesc: "Natürliche Personen, die letztlich unmittelbar oder mittelbar mehr als 25 % des Kapitals oder der Stimmrechte halten oder die auf andere Weise die Kontrolle über die Gesellschaft ausüben.",
+    btnAddBe: "+ Wirtschaftlich Berechtigten hinzufügen",
+    beHeader: "Wirtschaftlich Berechtigter",
+    beRemove: "Entfernen",
+    beNom: "Name", bePrenom: "Vorname(n)", beDateNaiss: "Geburtsdatum", beLieuNaiss: "Geburtsort",
+    beNat: "Staatsangehörigkeit", bePct: "Beteiligung in %", bePctPh: "z. B. 50", beAdr: "Adresse",
+    // Origine des fonds
+    secFondsTitle: "V. Herkunft der Mittel",
+    secFondsDesc: "Geben Sie die Quelle(n) der Mittel an, mit denen das Geschäft finanziert werden soll. Nennen Sie für jede angekreuzte Quelle den entsprechenden Betrag.",
+    fondsEpargne: "Eigene Ersparnisse", fondsEpargneSub: "Persönliche Rücklagen, Girokonten, Sparbücher",
+    fondsVente: "Verkauf einer Immobilie", fondsSucc: "Erbschaft oder Schenkung",
+    fondsPret: "Bankdarlehen", fondsTitres: "Veräußerung von Wertpapieren",
+    fondsIndem: "Entschädigung", fondsIndemSub: "Versicherung, Abfindung usw.",
+    fondsAutre: "Sonstige Herkunft",
+    fondsMontant: "Betrag", fondsTotalLbl: "Erklärte Gesamtsumme",
+    lblPrecVente: "Bitte angeben (verkaufte Immobilie)", phPrecVente: "Z. B. Wohnung, verkauft am 12.03.2025",
+    lblPrecSucc: "Bitte angeben (Erbschaft / Schenkung)", phPrecSucc: "Z. B. Erbschaft meines Vaters, erhalten 2024",
+    lblPret: "Darlehensgeber", phPret: "Name der Bank",
+    lblPrecIndem: "Bitte angeben (Art der Entschädigung)", phPrecIndem: "Z. B. Versicherungsleistung nach einem Schadensfall",
+    lblPrecAutre: "Sonstige Herkunft angeben",
+    // Engagement
+    engageNote: "Diese Erklärung gebe ich in alleiniger Verantwortung ab. Jede unrichtige, unvollständige oder betrügerische Angabe setzt mich den gesetzlich vorgesehenen zivil- und strafrechtlichen Sanktionen aus, insbesondere nach den Artikeln 441-1 ff. des französischen Strafgesetzbuchs (Code pénal) über Urkundenfälschung und den Gebrauch gefälschter Urkunden. Ich hafte dafür in vollem Umfang gegenüber dem Notariat wie auch gegenüber den zuständigen Behörden.",
+    engageAccept: "Ich bestätige, das Vorstehende gelesen zu haben, und erkläre, dafür die Verantwortung zu übernehmen.",
+    // Pièces dynamiques & écran Done
+    piecesH3: "Einzureichende Nachweise",
+    piecesPourChaquePers: "Für jede Mittelquelle",
+    envoiEmailLbl: "Versand per E-Mail",
+    envoiEmailTxt: "Bitte senden Sie die angeforderten Unterlagen an:<br><a href=\"mailto:office@tagot.notaires.fr\" style=\"color:#111;font-weight:600;\">office@tagot.notaires.fr</a>",
+    envoiEnLigneLbl: "Online-Übermittlung",
+    envoiEnLigneTxt: "Laden Sie Ihre Unterlagen direkt über diesen Link hoch:",
+    btnDropfile: "📎  Meine Unterlagen hochladen",
+    piecesPapier: "Die Unterlagen können auch in Papierform direkt im Notariat abgegeben werden: 2 rue Dante, 75005 Paris.",
+    // Sections pieces par source
+    psEpargne: "Eigene Ersparnisse",
+    psVente: "Verkauf einer Immobilie",
+    psSucc: "Erbschaft / Schenkung",
+    psPret: "Bankdarlehen",
+    psTitres: "Veräußerung von Wertpapieren",
+    psIndem: "Entschädigung",
+    psAutre: "Sonstige Herkunft",
+    pieceReleveCompte: "Kontoauszüge",
+    pieceReleveSit: "Vermögensübersicht (relevé de situation)",
+    pieceAttestDepositaire: "Bescheinigung der Stelle, die die Mittel verwahrt",
+    pieceAttestVente: "Verkaufsbescheinigung mit Angabe des Preises",
+    pieceActeVente: "Kopie der Verkaufsurkunde",
+    pieceCourrierBanque: "Schreiben der Bank",
+    pieceDecSucc: "Erbschaftsteuererklärung (déclaration de succession)",
+    pieceActeDon: "Schenkungsurkunde",
+    pieceReleveSucc: "Abrechnung des Nachlasskontos",
+    pieceOffrePret: "Darlehensangebot (offre de prêt)",
+    pieceJustifOrigine: "Jeder Nachweis, der die Herkunft der Mittel belegt",
+    // Objet & contexte
+    secCtxTitle: "VI. Zweck &amp; Hintergrund des Geschäfts",
+    secCtxDesc: "Anhand dieser Angaben prüfen wir, ob das Geschäft zu Ihrer Situation passt, und erfüllen unsere Sorgfaltspflichten.",
+    lblObjet: "Zweck des Geschäfts",
+    objetResPrinc: "Hauptwohnsitz", objetResSec: "Zweitwohnsitz",
+    objetLoc: "Mietinvestition", objetTrans: "Übertragung in der Familie",
+    objetPro: "Berufliche Nutzung / Tätigkeit", objetAutre: "Sonstiges",
+    lblCoherence: "Passt das Geschäft zu Ihrer beruflichen Situation und Ihrer Vermögenslage?",
+    phCoherence: "Besonderer Hintergrund, Umstände, die Sie uns mitteilen möchten…",
+    lblTiers: "Handeln Sie für Rechnung eines Dritten (einer anderen Person als Sie selbst)?",
+    lblTiersPrec: "Identität des Dritten &amp; Art des Auftrags",
+    lblEtranger: "Stammen die Mittel ganz oder teilweise aus dem Ausland?",
+    lblEtrangerPays: "Herkunftsland der Mittel",
+    // Déclarations
+    secDeclTitle: "VII. Eidesstattliche Erklärungen",
+    attestIntro: "Ich versichere an Eides statt, dass:",
+    attestLi1: "die verwendeten Mittel nicht aus einer rechtswidrigen Tätigkeit stammen und nicht der Terrorismusfinanzierung dienen;",
+    attestLi2: "die Angaben in diesem Fragebogen richtig, wahrheitsgemäß und vollständig sind;",
+    attestLi3: "ich mich verpflichte, dem Notar auf erste Anforderung jeden Nachweis über die Herkunft der Mittel vorzulegen (Kontoauszüge, Verkaufsurkunden, Bankbescheinigungen usw.);",
+    attestLi4: "mir bekannt ist, dass der Notar den Sorgfaltspflichten des französischen Währungs- und Finanzgesetzbuchs (Code monétaire et financier) unterliegt und bei Zweifeln an der Herkunft der Mittel eine Meldung an TRACFIN erstatten kann, ohne mich darüber zu informieren.",
+    // Pièces
+    secPiecesTitle: "VIII. Beigefügte oder nachzureichende Nachweise",
+    pieceReleves: "Kontoauszüge", piecePret: "Darlehensbescheinigung oder Darlehensangebot (offre de prêt)",
+    pieceActe: "Verkaufsurkunde (frühere Immobilie)", pieceSucc: "Schenkungs- oder Erbschaftsbescheinigung",
+    pieceAutre: "Sonstige Unterlagen", lblPiecesAutre: "Sonstige Unterlagen angeben",
+    // Signature
+    lblSignature: "Elektronische Unterschrift",
+    mentionIntro: "Um Ihre Erklärung zu bestätigen, geben Sie bitte unten folgenden Vermerk ein:<br><strong style=\"color:#111;font-style:normal\">Gelesen und genehmigt, gültig als eidesstattliche Erklärung zur Herkunft der Mittel</strong>",
+    mentionTxt: "Gelesen und genehmigt, gültig als eidesstattliche Erklärung zur Herkunft der Mittel",
+    phMention: "Vermerk wortgetreu abschreiben",
+    lblFaitA: "Ort", phFaitA: "Stadt", lblLe: "Datum",
+    btnSubmit: "Meine Erklärung senden",
+    rgpdFooter: "✓ Datenschutzhinweise (DSGVO) zu Beginn des Fragebogens akzeptiert.",
+    // Done
+    doneTitle: "Erklärung gesendet",
+    doneIntro: "Wir haben Ihre eidesstattliche Erklärung zur Herkunft der Mittel erhalten.<br>Eine Zusammenfassung wurde Ihnen per E-Mail gesendet.",
+    doneFooter: "Grégoire TAGOT | notaire wird sich gegebenenfalls bei Ihnen melden, um die entsprechenden Nachweise anzufordern.",
+    // Erreurs validation
+    errRequired: (label) => `Pflichtfeld: ${label}`,
+    errQualite: "Geben Sie an, in welcher Eigenschaft Sie handeln (Käufer, Verkäufer…)",
+    errNature: "Geben Sie die Art des Geschäfts an.",
+    errObjet: "Geben Sie den Zweck des Geschäfts an.",
+    errPpe: "Beantworten Sie die 3 Fragen zu PEP.",
+    errPm: "Geben Sie an, ob eine juristische Person beteiligt ist.",
+    errCtx: "Beantworten Sie die Fragen im Abschnitt „Zweck & Hintergrund“.",
+    errFonds: "Geben Sie die Herkunft der Mittel an (mindestens eine Quelle mit einem Betrag > 0).",
+    errEngage: "Bitte kreuzen Sie vor dem Senden das Kästchen zur Übernahme der Verantwortung an.",
+    errSubmit: "Fehler beim Senden",
+    // Labels validation
+    valNom: "Name", valPrenoms: "Vornamen", valDateNaiss: "Geburtsdatum",
+    valLieuNaiss: "Geburtsort", valNat: "Staatsangehörigkeit",
+    valVoie: "Adresse", valCp: "Postleitzahl", valVille: "Stadt",
+    valDesc: "Beschreibung des Geschäfts", valPrix: "Preis des Geschäfts",
+  },
 };
 
 let currentLang = 'fr';
@@ -1044,21 +1531,17 @@ function applyI18n() {
   });
   // Lang HTML
   document.documentElement.lang = currentLang;
-  // Active button
-  document.querySelectorAll('.lang-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.lang === currentLang);
-  });
 }
 // Marquer le champ "nationalité" comme édité dès que l'utilisateur y touche (pour éviter l'écrasement)
 document.addEventListener('DOMContentLoaded', () => {
   const natInput = document.getElementById('nationalite');
   if (natInput) natInput.addEventListener('input', () => { natInput.dataset.userEdited = '1'; });
 });
-document.querySelectorAll('.lang-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    currentLang = btn.dataset.lang;
-    applyI18n();
-  });
+// Le choix de la langue est commun à tous les questionnaires (i18n.js) : cette page
+// le suit avec son propre dictionnaire.
+if (window.I18N) I18N.surChangement((code) => {
+  currentLang = TRANSLATIONS[code] ? code : 'fr';
+  applyI18n();
 });
 // Appliquer au chargement (au cas où la langue est "fr" par défaut — on force quand même pour traiter les entités HTML)
 applyI18n();
@@ -1097,7 +1580,7 @@ document.getElementById('btnSend').onclick = async () => {
   const btn = document.getElementById('btnSend');
   btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${t('sending')}`;
   try {
-    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em}) });
+    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em, langue: currentLang}) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || t('errGeneric'));
     email0 = em;

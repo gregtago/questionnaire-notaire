@@ -161,10 +161,15 @@
 
     <div class="card hidden" id="o-questionnaires">
       <h2>Envoyer un questionnaire</h2>
-      <p class="intro">Le client reçoit par email le lien du questionnaire ; il l'ouvre après un code reçu à cette adresse. L'envoi est consigné au journal.</p>
+      <p class="intro">Le client reçoit par email le lien du questionnaire ; il l'ouvre après un code reçu à cette adresse. Pour un client étranger, l'email et le questionnaire sont dans la langue choisie ; ses réponses vous parviennent en français. L'envoi est consigné au journal.</p>
       <form id="formQuest" style="max-width:520px;">
         <div class="fg"><label for="qClient">Client du carnet (facultatif)</label><select id="qClient"></select></div>
-        <div class="fg"><label for="qType">Questionnaire</label><select id="qType" required></select></div>
+        <div class="deux">
+          <div class="fg"><label for="qType">Questionnaire</label><select id="qType" required></select></div>
+          <div class="fg"><label for="qLangue">Langue du client</label><select id="qLangue">
+            <option value="fr">Français</option><option value="en">Anglais</option><option value="es">Espagnol</option><option value="it">Italien</option><option value="de">Allemand</option>
+          </select></div>
+        </div>
         <div class="deux">
           <div class="fg"><label for="qPrenom">Prénom (facultatif)</label><input type="text" id="qPrenom" autocomplete="off"></div>
           <div class="fg"><label for="qNom">Nom (facultatif)</label><input type="text" id="qNom" autocomplete="off"></div>
@@ -494,7 +499,7 @@ $('formQuest').addEventListener('submit', async (e) => {
   if (!$('qType').value) { $('errQuest').textContent = 'Choisissez un questionnaire.'; return; }
   occupe($('btnQuest'), 'Envoi en cours…');
   try {
-    const r = await api('questionnaire-envoyer', { type: $('qType').value, prenom: $('qPrenom').value, nom: $('qNom').value, email: $('qEmail').value });
+    const r = await api('questionnaire-envoyer', { type: $('qType').value, langue: $('qLangue').value, prenom: $('qPrenom').value, nom: $('qNom').value, email: $('qEmail').value });
     $('okQuest').textContent = `Questionnaire « ${r.questionnaire} » envoyé à ${r.email}.`;
     $('okQuest').classList.remove('hidden');
     $('formQuest').reset();

@@ -4,7 +4,7 @@
   "main": "server.js",
   "scripts": {
     "dev": "node scripts/dev.js",
-    "test": "node --test tests/espace.test.js tests/contacts.test.js"
+    "test": "node --test tests/espace.test.js tests/contacts.test.js tests/pdf.test.js tests/i18n.test.js"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
@@ -15,5 +15,9 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5"
   }
 }

@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { pieceJointe } = require('./_pdf');
 
 const NOTAIRE = process.env.NOTAIRE_EMAIL || process.env.SMTP_USER;
 const FROM    = `"Grégoire TAGOT | notaire" <${process.env.SMTP_USER}>`;
@@ -44,7 +45,7 @@ function sec(title) {
   return `<tr><td colspan="2" style="padding:16px 0 5px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#bbb;font-weight:bold;border-top:1px solid #eee;">${title}</td></tr>`;
 }
 
-async function sendAll(personnes, xml, type) {
+async function sendAll(personnes, type) {
   const typeLabel = TYPE_LABELS[type] || type;
   const noms = personnes.map(p => `${p.NOM||""} ${p.PRENOMU||""}`.trim()).join(", ");
   const today = new Date().toLocaleDateString("fr-FR");
@@ -119,25 +120,18 @@ async function sendAll(personnes, xml, type) {
       <table style="width:100%;border-collapse:collapse;">${personnesHtml}</table>
     </div>
     <div style="background:#f5f5f5;padding:14px 30px;border-top:1px solid #eee;">
-      <p style="margin:0;font-size:10px;color:#bbb;">Le fichier XML iNot est joint à cet email.</p>
+      <p style="margin:0;font-size:10px;color:#bbb;">Le questionnaire est joint à cet email en PDF.</p>
     </div>
   </div>
 </body></html>`;
 
-  const slug = noms.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"_").replace(/[^a-z0-9_]/g,"");
-  const filename = `import_inot_${slug}.XML`;
-
-  const mailOptions = {
+  await transporter().sendMail({
     from: FROM,
     to: NOTAIRE,
     subject: `Questionnaire ${typeLabel} — ${noms}`,
     html: htmlContent,
-  };
-  if (xml) {
-    mailOptions.attachments = [{ filename, content: Buffer.from(xml), contentType: 'text/xml' }];
-  }
-
-  await transporter().sendMail(mailOptions);
+    attachments: await pieceJointe({ titre: `Questionnaire ${typeLabel}`, sousTitre: noms, html: htmlContent })
+  });
 }
 
 module.exports = { sendAll };

@@ -81,7 +81,8 @@
     if (el.className) parts.push(el.className);
     var field = el.closest('.field, .fg');
     var label = field && field.querySelector('label');
-    if (label) parts.push(label.textContent);
+    // Le libellé est lu en français même quand la page est traduite (i18n.js).
+    if (label) parts.push(window.I18N ? window.I18N.texteFr(label) : label.textContent);
     return norm(parts.join(' '));
   }
 

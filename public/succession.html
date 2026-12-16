@@ -165,6 +165,7 @@
     .transmit-papier { margin-top: 14px; font-size: 11px; color: #aaa; text-align: center; }
     </style>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <script src="/i18n.js"></script>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script src="/filiation.js"></script>
@@ -439,7 +440,7 @@ document.getElementById('btnSend').onclick = async () => {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span>Envoi…';
   try {
-    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em}) });
+    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em, langue: I18N.langue}) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error||'Erreur');
     email0 = em;
@@ -847,140 +848,9 @@ function removeConjoint() {
   renderAll();
 }
 
-// ── XML ───────────────────────────────────────────────────
-function vr(key, val) {
-  return `    <Var key="${key}" name="${key}"><Value>${x(val||'')}</Value></Var>`;
-}
-
 // Naissance hors de France : ni code postal ni département.
 function nesEtranger(p) {
   return window.Filiation ? !Filiation.estFrance(p.CPAYNA) : false;
-}
-
-function buildXml() {
-  // Numéros iNot : personne principale = 10000001, conjoint = 10000002
-  const numOf = (idx) => String(10000001 + idx);
-  const conjoint = persons.find(p => p._role === 'conjoint');
-  const conjIdx  = conjoint ? persons.indexOf(conjoint) : -1;
-
-  const xmlPersons = persons.map((p, i) => {
-    const num = numOf(i);
-    const isMain = p._role !== 'conjoint';
-    const mainSit = persons[0].ETAT || 'C';
-    const lienActif = ['M','I','S','P'].includes(mainSit);
-
-    // ETAT : M sur les deux fiches si couple marié
-    const sit = isMain ? (p.ETAT || 'C') : mainSit;
-    const showM = ['M','I','S'].includes(sit);
-    const showD = ['D','I'].includes(isMain ? sit : mainSit);
-
-    // HistoriqueMarital : UNIQUEMENT sur la fiche principale (évite fiche fantôme)
-    // Fiche conjoint : ETAT=M, HISTORIQUE=N, HistoriqueMarital vide
-    const hasH = isMain && p.HISTORIQUE === 'O';
-    const prenomComplet = ((p.PRENOMU||'') + (p.AUTPREN ? ' '+p.AUTPREN : '')).trim();
-    const cp = p.ADR3 || '';
-
-    // CONJ : vide (crée une fiche fantôme dans iNot)
-    const conjNum = '';
-
-    // LNCOMA/LPCOMA : nom/prénom du conjoint (uniquement sur fiche principale)
-    let lnco = '', lpco = '', datEvt = '', lieuEvt = '';
-    if (hasH) {
-      lnco = conjoint ? (conjoint.NOM||conjoint.NOMU||'').toUpperCase() : (p.LNCOMA||'').toUpperCase();
-      lpco = conjoint ? (conjoint.PRENOMU||'').trim() : (p.LPCOMA||'');
-      datEvt = showD ? toInotDate(p.DATDIV) : toInotDate(p.DATMA);
-      lieuEvt = showD ? (p.TRIBUNAL||'') : (p.CPVILMA||'');
-    }
-
-    // HistoriqueMarital : plein sur principale, VIDE sur conjoint
-    let histXml = '    <HistoriqueMarital />';
-    if (hasH) {
-      const cotyma = showD ? 'D' : sit;
-      histXml = `    <HistoriqueMarital>
-      <Evenement>
-        ${vr('COTYMA', cotyma)}
-        ${vr('DAMAMA', datEvt)}
-        ${vr('LVT1MA', lieuEvt)}
-        ${vr('LNCOMA', lnco)}
-        ${vr('LPCOMA', lpco)}
-        ${vr('COCRMA', '')}
-      </Evenement>
-    </HistoriqueMarital>`;
-    }
-
-    return `  <Person info="">
-${vr('NUMERO', num)}
-${vr('TYPE', 'PP')}
-${vr('ADR1', p.ADR1||'')}
-${vr('ADR2', p.ADR2||'')}
-${vr('ADR3', cp)}
-${vr('ADR4', p.ADR4||'')}
-${vr('RCS', '')}
-${vr('VILRCS', '')}
-${vr('CPRCS', '')}
-${vr('CPAYRCS', '')}
-${vr('NUMMB', '')}
-${vr('IDENMB', '')}
-${vr('ACCORD', p.ACCORD)}
-${vr('ADR1MB', '')}
-${vr('ADR2MB', '')}
-${vr('CPMB', '')}
-${vr('VILLEMB', '')}
-${vr('PRESENCE', '')}
-${vr('INTCONJ', '')}
-${vr('PRECONJ', '')}
-${vr('JODATE', '')}
-${vr('CPVILMA', isMain ? (p.CPVILMA||'') : '')}
-${vr('NOTMA', '')}
-${vr('HISTORIQUE', hasH ? 'O' : 'N')}
-${vr('INTCONJPURIEL', '')}
-${vr('CODCRU', '')}
-${vr('LVDCRU', '')}
-${vr('CPSTAT', '')}
-${vr('PREFDAT', '')}
-${vr('DEPTDO', p.DEPTDO || dept(cp))}
-${vr('CPAYDO', p.CPAYDO || 'FRANCE')}
-${vr('CONJ', conjNum)}
-${vr('ETAT', sit)}
-${vr('CODETITRE', p.CODETITRE)}
-${vr('NOMU', p.NOMU || p.NOM)}
-${vr('PRENOMU', (p.PRENOMU||'').trim())}
-${vr('PRENOM', prenomComplet)}
-${vr('PROF', p.PROF)}
-${vr('DATNA', toInotDate(p.DATNA))}
-${vr('DEPTNA', nesEtranger(p) ? '' : (p.DEPTNA || dept(p.CODERU)))}
-${vr('CPAYNA', p.CPAYNA || 'FRANCE')}
-${vr('DEPMOR', '')}
-${vr('NATION', p.NATION)}
-${vr('INCAPABLE', '')}
-${vr('TITRE', p.TITRE)}
-${vr('DATMOR', '')}
-${vr('DATMA', showM && isMain ? toInotDate(p.DATMA) : '')}
-${vr('CPAYMA', showM && isMain ? 'FR' : '')}
-${vr('ADR1IMP', p.ADR1IMP)}
-${vr('ADR2IMP', '')}
-${vr('CPIMP', p.CPIMP)}
-${vr('VILLEIMP', p.VILLEIMP)}
-${vr('CODERU', nesEtranger(p) ? '' : p.CODERU)}
-${vr('LVNARU', p.LVNARU)}
-${vr('NOM', p.NOM)}
-${vr('REGIME', showM && isMain ? (p.REGIME||'4') : '')}
-${vr('DATCONTR', '')}
-${vr('DATAN', '')}
-${vr('DATDECL', '')}
-${vr('DATHOM', '')}
-${vr('TGIME', '')}
-${vr('REGPRE', '')}
-${vr('LIEME', '')}
-${vr('NOTME', '')}
-${vr('NOPME', '')}
-${vr('TEL', p.TEL||'')}
-${vr('EMAIL', i===0 ? (p.EMAIL||email0||'') : (p.EMAIL||''))}
-${histXml}
-  </Person>`;
-  });
-
-  return `<?xml version="1.0" encoding="utf-8"?>\n<iNova><iNot><Customer><Folder>\n${xmlPersons.join('\n')}\n</Folder></Customer></iNot></iNova>`;
 }
 
 // ── OTP ───────────────────────────────────────────────────
@@ -996,7 +866,7 @@ document.getElementById('btnSend').onclick = async () => {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span>Envoi…';
   try {
-    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em}) });
+    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em, langue: I18N.langue}) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error||'Erreur');
     email0 = em;
@@ -1144,7 +1014,7 @@ document.getElementById('btnSend').onclick = async () => {
   try {
     const r = await fetch('/api/otp/envoyer', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email })
+      body: JSON.stringify({ email, langue: I18N.langue })
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Erreur');
@@ -2165,10 +2035,9 @@ document.getElementById('btnSubmit').onclick = async () => {
     btn.innerHTML = '<span class="spin"></span>Envoi en cours…';
     try {
       if (window.Filiation) persons.forEach(Filiation.nettoyer);
-      const xml = buildXml();
       const resp = await fetch('/api/soumettre', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ personnes: persons, xml, type: 'etatcivil', pieces: buildPiecesListEC(persons) })
+        body: JSON.stringify({ personnes: persons, type: 'etatcivil', pieces: I18N.pieces(buildPiecesListEC(persons)), langue: I18N.langue })
       });
       if (!resp.ok) { const e=await resp.json().catch(()=>({})); throw new Error(e.error||'Erreur serveur'); }
       // Passer au formulaire dossier
@@ -2215,7 +2084,7 @@ document.getElementById('btnSubmit').onclick = async () => {
     const r = await fetch('/api/soumettre-succession', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ data: D, email: email0, declarant: D.declarant, pieces: buildPiecesList(D) })
+      body: JSON.stringify({ data: D, email: email0, declarant: D.declarant, pieces: I18N.pieces(buildPiecesList(D)), langue: I18N.langue })
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Erreur serveur');

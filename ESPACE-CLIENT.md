@@ -68,3 +68,26 @@ Hors production seulement : `ANNUAIRE_MODE=essai` (carnet fictif tenu dans le co
 npm test        # parcours complet sur un coffre temporaire, sans réseau
 npm run dev     # http://localhost:3000 (exige COFFRE_CLE, OTP_SECRET, PORTAIL_CODE)
 ```
+
+## Questionnaires : rendu PDF et langues
+
+**Rendu PDF.** Chaque questionnaire reçu (état civil, acquisition, vente d'un appartement ou d'une maison, divorce, succession, LCB-FT) arrive à l'étude par email avec son rendu PDF en pièce jointe (`api/_pdf.js`). Le PDF est composé à partir du tableau de l'email lui-même : il dit toujours la même chose que l'email. Le fichier XML d'import iNot n'est plus produit.
+
+**Langues.** Les questionnaires s'affichent en français, anglais, espagnol, italien ou allemand :
+
+- le client choisit sa langue en haut de la page (FR · EN · ES · IT · DE) ; le choix est retenu sur son appareil pour les autres questionnaires ;
+- `?lang=en` (ou `es`, `it`, `de`) ouvre directement une page dans la langue voulue ;
+- au portail, l'onglet « Questionnaires » propose la « Langue du client » : l'email d'invitation part dans cette langue et le lien ouvre le questionnaire traduit ;
+- le code de vérification et la liste des pièces à fournir sont envoyés au client dans sa langue ;
+- **ce que l'étude reçoit reste en français** : libellés de l'email et du PDF, valeurs choisies. Seule la saisie libre du client est dans sa langue.
+
+Les pages restent écrites en français. `public/i18n.js` remplace à l'affichage chaque texte par sa traduction, prise dans `public/i18n/<langue>.json` (texte français → traduction) ; `api/_langues.js` applique les mêmes dictionnaires aux emails. Le questionnaire LCB-FT tient son propre dictionnaire, dans la page. L'espace client et le portail ne sont pas traduits.
+
+Après avoir modifié un texte dans une page :
+
+```
+node scripts/i18n-extraire.js    # relève les textes ; les nouveaux arrivent vides dans les dictionnaires
+node scripts/i18n-verifier.js    # liste ce qui reste à traduire
+```
+
+Un texte sans traduction s'affiche en français. `npm test` échoue tant qu'un dictionnaire est incomplet. L'extraction demande Playwright sur le poste de développement.
