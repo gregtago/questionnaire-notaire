@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const { pieceJointe } = require('./_pdf');
+const { traduire, traduireHtml } = require('./_langues');
 
 const NOTAIRE = process.env.NOTAIRE_EMAIL || process.env.SMTP_USER;
 const FROM    = `"Grégoire TAGOT | notaire" <${process.env.SMTP_USER}>`;
@@ -54,7 +55,7 @@ const TYPE_DON = { manuel:'Don manuel', partage:'Donation-partage', immobilier:'
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
-  const { data, email, pieces } = req.body || {};
+  const { data, email, pieces, langue } = req.body || {};
   if (!data || !data.defunt) return res.status(400).json({ error: 'Données manquantes' });
 
   const { declarant, defunt, situation, conjoint, heritiers, dispositions, banques, immobilier, autresActifs, dettes, fiscalite } = data;
@@ -270,8 +271,8 @@ module.exports = async (req, res) => {
       await transporter().sendMail({
         from: FROM,
         to: email,
-        subject: `Succession ${nomDefuntShort} — pièces à fournir`,
-        html: clientHtml,
+        subject: traduire(`Succession ${nomDefuntShort} — pièces à fournir`, langue),
+        html: traduireHtml(clientHtml, langue),
       });
     } catch(e) {
       console.error('Erreur email client:', e.message);

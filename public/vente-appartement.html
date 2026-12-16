@@ -146,6 +146,7 @@
     .transmit-papier { margin-top: 14px; font-size: 11px; color: #aaa; text-align: center; }
     </style>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <script src="/i18n.js"></script>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script src="/filiation.js"></script>
@@ -420,7 +421,7 @@ document.getElementById('btnSend').onclick = async () => {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span>Envoi…';
   try {
-    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em}) });
+    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em, langue: I18N.langue}) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error||'Erreur');
     email0 = em;
@@ -846,7 +847,7 @@ document.getElementById('btnSend').onclick = async () => {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span>Envoi…';
   try {
-    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em}) });
+    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em, langue: I18N.langue}) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error||'Erreur');
     email0 = em;
@@ -1018,7 +1019,7 @@ document.getElementById('btnSend').onclick = async () => {
   const btn = document.getElementById('btnSend');
   btn.disabled = true; btn.textContent = 'Envoi…';
   try {
-    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
+    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, langue: I18N.langue }) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Erreur');
     email0 = email; otpToken = d.token || '';
@@ -1842,7 +1843,7 @@ document.getElementById('btnSubmit').onclick = async () => {
       if (window.Filiation) persons.forEach(Filiation.nettoyer);
       const resp = await fetch('/api/soumettre', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ personnes: persons, type: 'etatcivil', pieces: buildPiecesListEC(persons) })
+        body: JSON.stringify({ personnes: persons, type: 'etatcivil', pieces: I18N.pieces(buildPiecesListEC(persons)), langue: I18N.langue })
       });
       if (!resp.ok) { const e=await resp.json().catch(()=>({})); throw new Error(e.error||'Erreur serveur'); }
       // Passer au formulaire dossier
@@ -1876,7 +1877,7 @@ document.getElementById('btnSubmit').onclick = async () => {
   try {
     const r = await fetch('/api/soumettre-vente-appartement', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ data: D, email: email0, pieces: buildPiecesList(D) })
+      body: JSON.stringify({ data: D, email: email0, pieces: I18N.pieces(buildPiecesList(D)), langue: I18N.langue })
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Erreur serveur');

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Questionnaire LCB-FT — Grégoire TAGOT | notaire</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <script src="/i18n.js"></script>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <style>
@@ -1044,21 +1045,17 @@ function applyI18n() {
   });
   // Lang HTML
   document.documentElement.lang = currentLang;
-  // Active button
-  document.querySelectorAll('.lang-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.lang === currentLang);
-  });
 }
 // Marquer le champ "nationalité" comme édité dès que l'utilisateur y touche (pour éviter l'écrasement)
 document.addEventListener('DOMContentLoaded', () => {
   const natInput = document.getElementById('nationalite');
   if (natInput) natInput.addEventListener('input', () => { natInput.dataset.userEdited = '1'; });
 });
-document.querySelectorAll('.lang-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    currentLang = btn.dataset.lang;
-    applyI18n();
-  });
+// Le choix de la langue est commun à tous les questionnaires (i18n.js) : cette page
+// le suit avec son propre dictionnaire.
+if (window.I18N) I18N.surChangement((code) => {
+  currentLang = TRANSLATIONS[code] ? code : 'fr';
+  applyI18n();
 });
 // Appliquer au chargement (au cas où la langue est "fr" par défaut — on force quand même pour traiter les entités HTML)
 applyI18n();
@@ -1097,7 +1094,7 @@ document.getElementById('btnSend').onclick = async () => {
   const btn = document.getElementById('btnSend');
   btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${t('sending')}`;
   try {
-    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em}) });
+    const r = await fetch('/api/otp/envoyer', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:em, langue: currentLang}) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || t('errGeneric'));
     email0 = em;

@@ -1,9 +1,10 @@
 const { sendAll } = require("./_mailer");
+const { traduire, traduireHtml } = require("./_langues");
 const { upsertContactSafe } = require('./_contacts');
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).end();
-  const { personnes, type, email, pieces } = req.body || {};
+  const { personnes, type, email, pieces, langue } = req.body || {};
   if (!personnes || !personnes.length) return res.status(400).json({ error: "Données manquantes" });
 
   try {
@@ -76,7 +77,7 @@ module.exports = async (req, res) => {
     try {
       const nodemailer = require('nodemailer');
       const t = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: +process.env.SMTP_PORT, secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
-      await t.sendMail({ from: process.env.SMTP_USER, to: email, subject: `État civil — pièces à fournir${nomClient ? ' — ' + nomClient + ' ' + prenomClient : ''}`, html: clientHtml });
+      await t.sendMail({ from: process.env.SMTP_USER, to: email, subject: traduire(`État civil — pièces à fournir${nomClient ? ' — ' + nomClient + ' ' + prenomClient : ''}`, langue), html: traduireHtml(clientHtml, langue) });
     } catch(e) { console.error('Email client pieces:', e.message); }
   }
 

@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const { pieceJointe } = require('./_pdf');
+const { traduire, traduireHtml } = require('./_langues');
 
 const NOTAIRE = process.env.NOTAIRE_EMAIL || process.env.SMTP_USER;
 const FROM    = `"Grégoire TAGOT | notaire" <${process.env.SMTP_USER}>`;
@@ -50,7 +51,7 @@ const DEP_LABELS = { cave:'Cave', parking:'Parking', garage:'Garage', jardin:'Ja
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
 
-  const { data, email, pieces } = req.body || {};
+  const { data, email, pieces, langue } = req.body || {};
   if (!data) return res.status(400).json({ error: 'Données manquantes' });
 
   const acquereur  = data.acquereur1 || data.acquereur || {};
@@ -217,7 +218,7 @@ module.exports = async (req, res) => {
   </div>
 </body></html>`;
     try {
-      await transporter().sendMail({ from: FROM, to: email, subject: `Acquisition — pièces à fournir`, html: clientHtml });
+      await transporter().sendMail({ from: FROM, to: email, subject: traduire(`Acquisition — pièces à fournir`, langue), html: traduireHtml(clientHtml, langue) });
       } catch(e) { console.error('Email client pieces:', e.message); }
     }
 
