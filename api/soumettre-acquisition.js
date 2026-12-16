@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { pieceJointe } = require('./_pdf');
 
 const NOTAIRE = process.env.NOTAIRE_EMAIL || process.env.SMTP_USER;
 const FROM    = `"Grégoire TAGOT | notaire" <${process.env.SMTP_USER}>`;
@@ -172,7 +173,8 @@ module.exports = async (req, res) => {
       to: NOTAIRE,
       replyTo: email || undefined,
       subject: `Questionnaire Acquisition — ${nomAcq} — ${adresseBien}`,
-      html: htmlContent
+      html: htmlContent,
+      attachments: await pieceJointe({ titre: 'Questionnaire Acquisition', sousTitre: [nomAcq, adresseBien].filter(Boolean).join(' — '), html: htmlContent })
     });
 
     // ── Email client — liste de pièces ──────────────────────────────────
