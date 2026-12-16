@@ -74,7 +74,7 @@ function chainesDe(code, origine, silencieux) {
 }
 
 // Ce qui ne se traduit pas : nom et adresses de l'office, feuilles de style, messages de mise au point.
-const ECARTES = /^(Grégoire TAGOT \| notaire|2 rue Dante<br>75005 Paris|[\w.-]+@[\w.-]+|[\w-]+(\.[\w-]+)+( ↗)?|ERREUR show.*)$|[{;]\s*$|[^\d]\}\s*$|^[^ ]*[a-z-]+:[^ ;]+;/;
+const ECARTES = /^(Grégoire TAGOT \| notaire|2 rue Dante<br>75005 Paris|[\w.-]+@[\w.-]+|[\w-]+(\.[\w-]+)+( ↗)?|ERREUR show.*|Enter)$|[{;]\s*$|[^\d]\}\s*$|^[^ ]*[a-z-]+:[^ ;]+;/;
 // adresse-auto.js : hors de ces libellés, ses chaînes sont des noms de pays et des réglages.
 const SEULEMENT = { 'adresse-auto.js': /codes postaux|Ancien État/ };
 
